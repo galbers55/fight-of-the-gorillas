@@ -11,7 +11,13 @@ const Ch = THREE.ShaderChunk, put = (k, a, b) => { if (!Ch[k].includes(a)) throw
 put('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;varying vec3 vFogDir;');
 put('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;vFogDir=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;');
 put('fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;varying vec3 vFogDir;' + GLOW_GLSL);
-put('fog_fragment', 'mix( gl_FragColor.rgb, fogColor, fogFactor )', 'mix( gl_FragColor.rgb, sunHaze(fogColor,normalize(vFogDir)), fogFactor )');
+// mist that lies low over the ground, only in the eerie mood (that is when the fog is between .008 and .0185 thick)
+put('fog_fragment', 'mix( gl_FragColor.rgb, fogColor, fogFactor )', 'mix( gl_FragColor.rgb, sunHaze(fogColor,normalize(vFogDir))*(1.+mist*.9), max(fogFactor,mist) )');
+put('fog_fragment', '#ifdef USE_FOG', `#ifdef USE_FOG
+  float mist=0.;
+  #ifdef FOG_EXP2
+  if(fogDensity>.008&&fogDensity<.0185){vec2 q=(cameraPosition.xz+vFogDir.xz)*.11;mist=(.5+.25*sin(q.x+1.7*sin(q.y*.7))+.2*sin(q.y*1.3+1.5*sin(q.x*.6+2.)))*smoothstep(-.35,-1.7,vFogDir.y)*smoothstep(3.,20.,vFogDepth)*.75;}
+  #endif`);
 
 const hash = (i, j) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 // Grass and stones only where you are: a square of 48 x 48 little fields that moves along with you.
