@@ -1,0 +1,29 @@
+FIGHT OF THE GORILLAS
+A game that runs in a web browser, on a computer or in a Quest headset.
+It has to be served from a web address (https). Double-clicking index.html will not work.
+Easy numbers to change (health, damage, score, time, arm power): js/config.js
+The gun sounds are real, free-to-use (CC0) recordings, listed in tex/CREDITS.txt. The other sounds and the apes, guns and buildings are made by the game's own code. The photo textures in tex/ are free public-domain (CC0) pictures, listed in tex/CREDITS.txt. The only outside code is three.js and Trystero (both MIT licence, in lib/).
+
+Monk Money, shop and locker (js/shop.js): earned only by playing, never with real money. Rewards are under "money" in js/config.js; items and prices are in ITEMS in js/shop.js. The bank and everything bought are saved in the browser of each device.
+
+Orangutan base behind the town (js/base.js): walls, walkway, flag, house, parked trucks and the places where the tanks, helicopters and jets stand. Its position numbers are under BASE in js/town.js.
+
+Map voting (js/maps.js): one big map for now (D-Day: Omaha Beach = beach, town and Orangutan base). New maps are added in MAPS there. Fairness inside the base is "townAim" in js/config.js. Menu pictures are tex/map_*.jpg.
+
+Tanks, helicopters and jets you can drive (js/vehicles.js): speed, damage, shooting speed and armor are under "vehicles" in js/config.js.
+
+Makers (js/maker.js, whoPlays in js/main.js): the makers of the game own everything in the shop, have a gold DEVELOPER sign and have the mod menu. A device becomes a maker's device when the secret maker code is typed in Settings > Secret code; the code itself is not in these files. In a room the other device checks it with a signature. Inside Claude the owner of the page is a maker without the code.
+
+Playing with a friend (js/net.js): one player makes a room and gets a 6-character code, the other types it. Two players at most, on the same team or against each other. The two devices talk directly to each other and the link is encrypted; free public Nostr relays only introduce them, so there is no account, no server of our own and no cost. Because the link is direct, the two devices can see each other's internet address. Some Wi-Fi networks block direct links. Voice is off until a player turns the microphone on, and nothing is recorded. Players pick a made-up name from a list and cannot type messages. "duelScore" in js/config.js is the score to win against each other. Rooms need the game's own web address; they do not work inside Claude.
+
+Mod menu (Q on the keyboard, B in the headset), only for the makers: be small, normal or big, and spawn things (js/spawn.js): tank, helicopter, jet, jeep, truck, barricade, sandbags, crate, barrel, any weapon. In the headset the menu sits on the right hand and the left hand points at it. At most 6 vehicles and 14 other things per player; the oldest goes away first. The sizes are under "sizes" in js/config.js. In a room, the player who made it can turn mods off.
+
+Anti-cheat (fair in js/net.js): in a room, each device checks what the other one claims: no hits without shots, no hits stronger than the strongest weapon, no impossibly fast shooting, no jumping across the map. It stops simple cheats, not every cheat; only a game server of our own could do that.
+
+Crashes: a helicopter or jet explodes when it hits something fast. The speeds are under "crash" in js/config.js.
+Locks: the minigun needs level 25 (level in js/config.js). The laser gun (only: true) works for the makers and for a device where the laser code was typed in Settings > Secret code; only a fingerprint of that code is in js/maker.js. Everyone else does not see the laser gun anywhere (sees in js/main.js); in a room they see normal bullets instead of the beam.
+Solid world: js/shape.js reads the real shapes when the game starts and makes every top and side solid that has no box yet.
+Day and night (js/daylight.js): one full day takes "dayMinutes" in js/config.js. Settings > Day and night can keep it day or night.
+Jeep and truck (js/vehicles.js): the truck has 10 seats. Its horn calls your team, and they ride along. A friend can ride too.
+Blowing up vehicles: "health", "boomTimes", "bulletOnTank" and "botBullet" under "vehicles" in js/config.js. In a team room you cannot shoot up the car your friend drives.
+Spawned vehicles open only for the makers and for a device where the laser code was typed (mayEnter in js/main.js).
