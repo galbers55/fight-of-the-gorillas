@@ -5,7 +5,7 @@ import { seaH, seaLand, DECK } from './sea.js';
 export const PLACES = {
   dday: { x0: -208, x1: 208, z0: -306, z1: 112, top: 90, wet: (x, z) => z > 58 },
   lobby: { cx: 600, cz: 0, x0: 582, x1: 618, z0: -14, z1: 14, top: 9, h: () => 0, wet: () => false },
-  arctic: { cx: 1300, x0: 1062, x1: 1538, z0: -238, z1: 238, top: 190, h: icyH, land: icyLand, wet: () => false },
+  arctic: { cx: 1300, x0: 942, x1: 1658, z0: -358, z1: 358, top: 190, h: icyH, land: icyLand, wet: () => false },
   ocean: { cx: 2100, x0: 1862, x1: 2338, z0: -238, z1: 238, top: 90, h: seaH, land: seaLand, wet: () => true, dive: true }, // dive: you can swim and shoot under water
 };
 // nuke bunkers near the start places: x, z, which way the door looks. zero = where the nuke lands (z)

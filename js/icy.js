@@ -1,17 +1,19 @@
 // The arctic: how high the snow is, where the frozen lake and the big mountain are, and where soldiers walk and hide.
 import { clamp, lerp, smooth, fbm, noise } from './util.js';
-export const CX = 1300, HALF = 240, STEP = 3, LAKE = { x: 0, z: 10, r: 44 }, PEAK = { x: 122, z: -108, r: 92, y: 74 }, CAMP = { x: 0, z: 98 };
-export const AREAS = [['the frozen lake', 0, 8], ['the igloo village', -108, 78], ['the ice field', 108, 76], ['the snow station', -96, -104]];
+export const CX = 1300, HALF = 360, STEP = 3, LAKE = { x: 0, z: 10, r: 44 }, PEAK = { x: 122, z: -108, r: 92, y: 74 }, CAMP = { x: 0, z: 98 };
+export const AREAS = [['the frozen lake', 0, 8], ['the igloo village', -108, 78], ['the ice field', 108, 76], ['the snow station', -96, -104],
+  ['the crashed plane', 222, 26], ['the hot springs', 0, -212], ['the ice castle', 0, 214], ['the lumber camp', -222, -14]];
+export const POOLS = [[-12.5, -224, 5.2], [12.5, -223, 4.4], [-13, -200, 4.2], [12, -200, 5.6]]; // hot water: place, size
 // igloos: place and turn; huts too, so that their floors are level
-export const IGLOOS = [[-84, 100, .6], [-134, 98, -.5], [-120, 60, 2.2], [-92, 50, 3.6], [-140, 70, -1.4], [-70, 74, 1.7], [-104, 104, 0], [28, 40, 1.2], [-30, 34, -.9], [-26, -22, 3.9], [31, -18, 2.4], [80, 96, .4], [136, 62, -1.2], [92, 52, 2.7], [-60, -92, 1.6], [-124, -84, -1.7], [40, 112, .9], [-42, 116, -.7]];
-const LEVEL = [...IGLOOS.map(q => [q[0] + Math.sin(q[2]) * 1.2, q[1] + Math.cos(q[2]) * 1.2, 5.5, 9.5]), [-96, -121, 5, 10], [-118, -108, 4.5, 9], [-74, -112, 4.5, 9]];
+export const IGLOOS = [[-84, 100, .6], [-134, 98, -.5], [-120, 60, 2.2], [-92, 50, 3.6], [-140, 70, -1.4], [-70, 74, 1.7], [-104, 104, 0], [28, 40, 1.2], [-30, 34, -.9], [-26, -22, 3.9], [31, -18, 2.4], [80, 96, .4], [136, 62, -1.2], [92, 52, 2.7], [-60, -92, 1.6], [-124, -84, -1.7], [40, 112, .9], [-42, 116, -.7], [196, 176, 2.4], [178, 196, 1.2], [210, 196, 3.4], [-190, 186, .7], [-206, 168, 2], [-186, -186, -.6], [-206, -170, -1.8], [-172, 92, 1.5], [84, -226, .4], [168, 84, -.9]];
+const LEVEL = [...IGLOOS.map(q => [q[0] + Math.sin(q[2]) * 1.2, q[1] + Math.cos(q[2]) * 1.2, 5.5, 9.5]), [-96, -121, 5, 10], [-118, -108, 4.5, 9], [-74, -112, 4.5, 9], ...POOLS.map(([u, v, r]) => [u, v, r + 1, r + 5]), [-234.5, -26, 5, 9.5], [-209.5, -26, 4.5, 9], [-234.5, -2, 4.5, 9], [234.5, 14, 8, 11], [209.5, 38, 6, 10]];
 const FLAT = [[CAMP.x, CAMP.z, 9], [-4, -96, 9], ...AREAS.slice(1).map(a => [a[1], a[2], 34])];
 const ridge = (x, z, o) => { let s = 0, a = .56, w = 1; for (let i = 0; i < o; i++) { let r = 1 - Math.abs(noise(x + i * 17.3, z - i * 9.1) * 2 - 1); r *= r; s += r * a * w; w = clamp(r * 1.9, 0, 1); a *= .5; const t = x * 1.72 + z * 1.18; z = z * 1.72 - x * 1.18; x = t; } return s; };
 function raw(u, v) {
   let h = 2.6 + (fbm(u * .017 + 5, v * .017 + 5, 4) - .5) * 9 + (fbm(u * .085, v * .085, 2) - .5) * .7;
   for (const [x, z, r] of FLAT) { const k = smooth(r * 1.6, r * .7, Math.hypot(u - x, v - z)); if (k) h = lerp(h, 2.4 + (h - 2.4) * .3, k); }
   const pk = Math.hypot(u - PEAK.x, v - PEAK.z) / PEAK.r + (noise(u * .03 + 3, v * .03) - .5) * .3; if (pk < 1) { const k = 1 - pk; h += PEAK.y * k * k * (1.5 - .5 * k) * (.5 + .75 * ridge(u * .02 + 7, v * .02, 5)); }
-  const e = Math.cbrt(Math.abs(u) ** 3 + Math.abs(v) ** 3) + (noise(u * .017 + 9, v * .017) - .5) * 56, m = smooth(148, 345, e); if (m > 0) { const q = ridge(u * .0085 + 40, v * .0085 + 40, 5); h += m * (30 + 165 * q) + smooth(150, 200, e) * 7 * noise(u * .06, v * .06); }
+  const e = Math.cbrt(Math.abs(u) ** 3 + Math.abs(v) ** 3) + (noise(u * .017 + 9, v * .017) - .5) * 56, m = smooth(272, 470, e); if (m > 0) { const q = ridge(u * .0085 + 40, v * .0085 + 40, 5); h += m * (30 + 165 * q) + smooth(274, 324, e) * 7 * noise(u * .06, v * .06); }
   const q = Math.hypot(u - LAKE.x, v - LAKE.z) + (noise(u * .05, v * .05 + 7) - .5) * 9; return lerp(h, 0, smooth(LAKE.r + 12, LAKE.r - 3, q));
 }
 export const outer = raw; // the far mountains, only to look at
