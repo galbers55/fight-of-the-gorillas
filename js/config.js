@@ -66,7 +66,7 @@ export const CONFIG = {
   },
   shark: { streak: 50, seconds: 40 }, // the megalodon of Atlantis: how many in a row, how long it hunts
   nuke: { seconds: 30, again: 300, high: 310 }, // countdown, seconds until the chicken works again, how high the cloud gets (metres)
-  townAim: { base: [1.1, .6], wild: [1, .8] }, // the same inside the Orangutan base: [Gorillas, Orangutans]; a new map gets its own line here
+  townAim: { base: [1.1, .6], wild: [1, .8], arena: [1.15, .62] }, // the same inside the Orangutan base: [Gorillas, Orangutans]; a new map gets its own line here
   botVsBotAim: [0.62, 1],   // smaller = straighter shooting
   botBulletSpeed: 110,    // slow enough that you can see them coming
   botGuns: { rifle: 10, smg: 5, mg: 15 },   // damage per body hit
