@@ -90,7 +90,7 @@ export function hitStep(a, b, enemy) {
   let best = null, bt = 1.0001, side = -1, who = null; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
   const test = s => { if (s.off || (s.cover && !enemy)) return; const px = a.x - s.x, pz = a.z - s.z, o = [px * s.c - pz * s.s, a.y - s.y, px * s.s + pz * s.c], d = [dx * s.c - dz * s.s, dy, dx * s.s + dz * s.c], h = [s.hx, s.hy, s.hz]; let t0 = 0, t1 = bt, ax = -1; for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) { if (Math.abs(o[i]) > h[i]) return; } else { let u = (-h[i] - o[i]) / d[i], v = (h[i] - o[i]) / d[i]; if (u > v) [u, v] = [v, u]; if (u > t0) { t0 = u; ax = i; } if (v < t1) t1 = v; if (t0 > t1) return; } } if (t0 < bt) { bt = t0; best = s.mat; side = ax; who = s; } };
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / CS)); let last = null; for (let i = 0; i <= n; i++) { const c = near(a.x + dx * i / n, a.z + dz * i / n); if (c !== last) { last = c; for (const s of c) test(s); } }
-  const m = 4; for (let i = 1; i <= m; i++) { const t = i / m; if (t > bt + .25) break; const x = a.x + dx * t, y = a.y + dy * t, z = a.z + dz * t, g = groundH(x, z); if (g < 0 && y < 0) { if (t < bt) { bt = t; best = 'water'; } break; } if (y < g) { if (t - .5 / m < bt) { bt = t - .5 / m; best = 'dirt'; } break; } }
+  const m = 4; for (let i = 1; i <= m; i++) { const t = i / m; if (t > bt + .25) break; const x = a.x + dx * t, y = a.y + dy * t, z = a.z + dz * t, g = groundH(x, z); if (g < 0 && y < 0 && !(x > 1800)) { if (t < bt) { bt = t; best = 'water'; } break; } if (y < g) { if (t - .5 / m < bt) { bt = t - .5 / m; best = 'dirt'; } break; } }
   if (!best) return null; const r = { t: Math.max(0, bt), mat: best };
   if (who && side >= 0 && side !== 1 && who.hy > .3 && best === who.mat) { r.top = who.y + who.hy; r.low = who.y - who.hy; r.wide = side === 0 ? who.hz : who.hx; r.along = side === 0 ? [who.s, who.c] : [who.c, -who.s]; r.mid = side === 0 ? (a.x + dx * bt - who.x) * who.s + (a.z + dz * bt - who.z) * who.c : (a.x + dx * bt - who.x) * who.c - (a.z + dz * bt - who.z) * who.s; const l = side === 0 ? [dx * who.c - dz * who.s, 0] : [0, dx * who.s + dz * who.c], k = side === 0 ? -Math.sign(l[0]) : -Math.sign(l[1]); r.nx = side === 0 ? k * who.c : k * who.s; r.nz = side === 0 ? -k * who.s : k * who.c; } // which way the wall faces, for bullet holes
   return r;
@@ -121,7 +121,7 @@ export const inBoat = (x, z) => Math.abs(x - boat.x) < boat.half && z > boat.z -
 
 export function buildWorld(scene, T) {
   const W = { anim: [], smokes: [] }, beachOnly = [];
-  scene.background = HAZE; scene.fog = new THREE.FogExp2(HAZE, .0062);
+  scene.background = HAZE; W.haze = HAZE; scene.fog = new THREE.FogExp2(HAZE, .0062);
   const lam = (map, o = {}) => new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, ...o });
   const leafy = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; m.customProgramCacheKey = () => 'leafy'; return m; };
   const nm = (n, k = 1) => ({ normalMap: n, normalScale: new THREE.Vector2(k, k) }), mats = { brick: lam(T.brick, nm(T.brick_n, 1.2)), concrete: lam(T.concrete, nm(T.concrete_n, 1.2)), rust: lam(T.rust, { ...nm(T.dirt_n, 1.3), color: 0xb4c4c8 }), paint: lam(T.paint, nm(T.paint_n)), wood: lam(T.wood, { ...nm(T.wood_n, 1.4), color: 0xc9d6e2 }), boards: lam(T.wood, { ...nm(T.wood_n, 1.2), color: new THREE.Color(2.3, 2.15, 1.95) }), cloth: lam(T.cloth), wire: lam(T.wire, { alphaTest: .45, transparent: false }), dark: new THREE.MeshLambertMaterial({ color: 0x15130f, side: THREE.DoubleSide }) };
@@ -165,19 +165,19 @@ export function buildWorld(scene, T) {
   // sea
   { const xs = [], zs = []; for (let x = -420; x <= 420; x += Math.abs(x + .1) > 246 ? 29 : Math.abs(x + .1) > 90 ? 6 : 1.5) xs.push(x); for (let z = 42; z < 520; z += z < 66 ? .75 : z < 130 ? 1.6 : 24) zs.push(z); const nx = xs.length, pos = [], dep = [], idx = []; zs.forEach((z, j) => xs.forEach((x, i) => { pos.push(x, 0, z); dep.push(-groundH(clamp(x, -240, 240), z)); if (i < nx - 1 && j < zs.length - 1) { const k = j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); } }));
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('dep', new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx);
-    const u = { tint: { value: new THREE.Color(1, 1, 1) }, time: { value: 0 }, nT: { value: T.waterN }, sky: { value: skyTex }, sun: { value: SUN }, fogColor: { value: HAZE }, fogDensity: { value: .0062 }, boat: { value: new THREE.Vector4() } }; W.sea = u; W.day.sea = u;
+    const u = { tint: { value: new THREE.Color(1, 1, 1) }, time: { value: 0 }, nT: { value: T.waterN }, sky: { value: skyTex }, sun: { value: SUN }, fogColor: { value: HAZE }, fogDensity: { value: .0062 }, boat: { value: new THREE.Vector4() }, deepC: { value: new THREE.Color(.028, .058, .06) } }; W.sea = u; W.day.sea = u;
     const sea = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: u,
       vertexShader: `attribute float dep;uniform float time;varying vec3 w;varying float d;void main(){vec3 p=position;float a=smoothstep(.1,2.5,dep);p.y+=(sin(p.x*.21+p.z*.33+time*1.1)*.09+sin(p.z*.55-p.x*.13+time*1.6)*.06)*a+sin(time*.55)*.035;w=p;d=dep+p.y;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `uniform vec3 tint;uniform float time;uniform sampler2D nT;uniform sampler2D sky;uniform vec3 sun;uniform vec3 fogColor;uniform float fogDensity;uniform vec4 boat;varying vec3 w;varying float d;${GLOW_GLSL}${skyAt}
+      fragmentShader: `uniform vec3 tint;uniform float time;uniform sampler2D nT;uniform sampler2D sky;uniform vec3 sun;uniform vec3 fogColor;uniform float fogDensity;uniform vec4 boat;uniform vec3 deepC;varying vec3 w;varying float d;${GLOW_GLSL}${skyAt}
       void main(){if(abs(w.x-boat.x)<boat.y&&abs(w.z-boat.z)<boat.w)discard;vec3 v=cameraPosition-w;float L=length(v);v/=L;
       vec3 a=texture2D(nT,w.xz*.09+vec2(time*.012,time*.03)).rgb*2.-1.,b=texture2D(nT,w.xz*.27+vec2(-time*.03,time*.045)).rgb*2.-1.;float k=1./(1.+L*.012);vec3 n=normalize(vec3((a.x+b.x)*.42*k,1.,(a.y+b.y)*.42*k));if(v.y<0.)n=-n;
       float f=.03+.97*pow(1.-max(dot(n,v),0.),5.);vec3 r=reflect(-v,n);r.y=abs(r.y);vec3 s=skyAt(sky,normalize(r),2.5);
-      vec3 body=mix(vec3(.15,.16,.115),vec3(.028,.058,.06),smoothstep(.1,2.4,d));vec3 c=mix(body,s,clamp(f,0.,.85));c+=vec3(1.,.85,.62)*pow(max(dot(r,sun),0.),180.)*1.2;
+      vec3 body=mix(vec3(.15,.16,.115),deepC,smoothstep(.1,2.4,d));vec3 c=mix(body,s,clamp(f,0.,.85));c+=vec3(1.,.85,.62)*pow(max(dot(r,sun),0.),180.)*1.2;
       float q=(a.x+b.y)*.9;float sh=smoothstep(.34,.0,d+q*.13);float ln=smoothstep(.80,1.,sin(d*4.2+time*.75+q*1.8+w.x*.05))*smoothstep(1.7,.25,d)*step(.0,d);float foam=clamp(sh*.8+ln*.75,0.,1.)*(.55+.45*smoothstep(-.3,.35,b.x+a.y));c=mix(c,vec3(.78,.79,.76),foam);
       float al=clamp(max(smoothstep(-.02,1.1,d)*.92,max(foam,f)),0.,1.)*smoothstep(-.015,.075,d+q*.05);c*=tint;float fo=1.-exp(-fogDensity*fogDensity*L*L);al*=1.-smoothstep(.7,.985,fo);gl_FragColor=vec4(mix(c,sunHaze(fogColor,-v),fo),al);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-      }` })); sea.frustumCulled = false; sea.renderOrder = 6; scene.add(sea); beachOnly.push(sea); }
+      }` })); sea.frustumCulled = false; sea.renderOrder = 6; scene.add(sea); beachOnly.push(sea); W.seaMat = sea.material; }
 
   // X-shaped barricades
   { const beam = () => mergeGeometries([box(.2, .035, 2.5, 0, .1, 0), box(.2, .035, 2.5, 0, -.1, 0), box(.035, .2, 2.5)].map(g => prep(g, .8))); const parts = [[.62, .78, 0], [.62, -.78 + 1.57 * 2, 0], [-.05, 2.36, .95]].map(([a, y, z], i) => { const g = beam(); g.applyMatrix4(i === 2 ? xform(0, 0, 0, .62, 1.5707, 0) : xform(0, 0, 0, i ? -.75 : .75, .5, 0)); return g; }); parts.push(prep(box(.42, .42, .06), .8)); const g = mergeGeometries(parts), spots = [];

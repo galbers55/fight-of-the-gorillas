@@ -55,10 +55,16 @@ export const CONFIG = {
     truck: { health: 600, speed: 10, turn: 1.2, turret: 6, rate: 1, damage: 0, shell: 1, blast: 0, armor: .5, call: 45 }, // call = how far away your team hears the horn and comes running
     heli: { health: 400, speed: 17, turn: 1.6, climb: 7,    rate: 11, damage: 15,  shell: 150, blast: 0,   armor: .4, top: 80 },
     jet:  { health: 400, speed: 42, turn: 1.2, climb: 9,    push: 14, rate: 1.6, damage: 100, shell: 130, blast: 5, armor: .4, top: 80 },
+    boat: { health: 350, speed: 17, turn: 1.7, turret: 6, rate: 10, damage: 15, shell: 170, blast: 0, armor: .6 }, // Atlantis
+    ski: { health: 200, speed: 21, turn: 2.4, turret: 6, rate: 7, damage: 10, shell: 170, blast: 0, armor: .8 },
+    sub: { health: 700, speed: 11, turn: 1.1, climb: 4, rate: .8, damage: 100, shell: 40, blast: 5.5, armor: .3 },
+    plane: { health: 350, speed: 32, turn: 1.3, climb: 8, push: 11, rate: 11, damage: 15, shell: 170, blast: 0, armor: .5, top: 80 },
+    whirl: { health: 400, speed: 17, turn: 1.6, climb: 7, rate: 11, damage: 15, shell: 150, blast: 0, armor: .4, top: 80 },
     crash: { heli: 7, jet: 11, back: 12 }, // fly into something faster than this (metres a second) and it explodes; back = seconds until a new one stands at the base
     boomTimes: 4, bulletOnTank: .15, botBullet: .35, // rockets and shells hurt a vehicle 4 times as much as a soldier; bullets do little to a tank; computer soldiers do less
     homeAfter: 60, // seconds until one that you left far away is back at the base
   },
+  shark: { streak: 50, seconds: 40 }, // the megalodon of Atlantis: how many in a row, how long it hunts
   nuke: { seconds: 30, again: 300, high: 310 }, // countdown, seconds until the chicken works again, how high the cloud gets (metres)
   townAim: { base: [1.1, .6], wild: [1, .8] }, // the same inside the Orangutan base: [Gorillas, Orangutans]; a new map gets its own line here
   botVsBotAim: [0.62, 1],   // smaller = straighter shooting

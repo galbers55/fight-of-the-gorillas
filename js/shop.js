@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { pixels, canvas, toTex, noise, fbm, smooth, clamp, rng } from './util.js';
 import { SPOT } from './lobby.js';
+import { DECK } from './sea.js';
 import { outfitPic } from './outfits.js';
 import { Batch, addSolid, groundH, floorH, pushOut } from './world.js';
 
@@ -112,12 +113,12 @@ export function makeShop({ store, say, audio, onChange }) {
 
 // ---------- shop stands and coins out on the map ----------
 function coinTex() { const c = canvas(128), g = c.getContext('2d'); g.fillStyle = '#e0a020'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#ffcf4a'; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); g.strokeStyle = '#b87a12'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#96600c'; g.font = '900 76px Saira, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 64, 69); return toTex(c, true, false); }
-export const STANDS = [[8.5, 50, 0], [6.6, -163, -.75], [-9.5, -229, .9], [146, 24, 0], [-104, -125, 0], [...SPOT.shop], [1293, 92, .6]]; // x, z, turn: one on the beach near the boat, one by the fountain in town
+export const STANDS = [[8.5, 50, 0], [6.6, -163, -.75], [-9.5, -229, .9], [146, 24, 0], [-104, -125, 0], [...SPOT.shop], [1293, 92, .6], [2097.2, 98.5, .5, DECK], [2102.8, -98.5, .5 + Math.PI, DECK]]; // x, z, turn: one on the beach near the boat, one by the fountain in town
 export function buildStands(scene, T, env) {
   const m = (map, k = 1) => new THREE.MeshLambertMaterial({ map, color: new THREE.Color(k, k, k), vertexColors: true, side: THREE.DoubleSide }), mats = { wood: m(T.wood, 3), cloth: m(T.cloth, 1.7), paint: m(T.paint) }, box = (x, y, z, px, py, pz) => new THREE.BoxGeometry(x, y, z).translate(px, py, pz), gold = new THREE.MeshStandardMaterial({ map: coinTex(), envMap: env, metalness: .55, roughness: .35, emissive: 0x6a4200, emissiveIntensity: .5 }), coinG = new THREE.CylinderGeometry(.17, .17, .035, 26).rotateX(Math.PI / 2).rotateZ(Math.PI / 2);
   const sg = canvas(1024, 200), g = sg.getContext('2d'); g.fillStyle = '#2b2f20'; g.fillRect(0, 0, 1024, 200); g.strokeStyle = '#e9b44c'; g.lineWidth = 12; g.strokeRect(12, 12, 1000, 176); g.fillStyle = '#ffd36a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '104px "Saira Stencil One", Impact, sans-serif'; const write = () => { g.fillStyle = '#2b2f20'; g.fillRect(24, 24, 976, 152); g.fillStyle = '#ffd36a'; g.fillText('MONK MONEY SHOP', 512, 106, 930); sign.needsUpdate = true; }, sign = toTex(sg, true, false); write(); document.fonts?.ready.then(write);
-  return STANDS.map(([x, z, yaw]) => {
-    const G = new THREE.Group(), b = new Batch(), y = Math.min(...[[-1, -.5], [1, -.5], [-1, .5], [1, .5]].map(([a, c]) => groundH(x + a, z + c))); let top = groundH(x, z); G.position.set(x, top, z); G.rotation.y = yaw; const low = y - top - .1;
+  return STANDS.map(([x, z, yaw, deck]) => {
+    const G = new THREE.Group(), b = new Batch(), y = deck ?? Math.min(...[[-1, -.5], [1, -.5], [-1, .5], [1, .5]].map(([a, c]) => groundH(x + a, z + c))); let top = deck ?? groundH(x, z); G.position.set(x, top, z); G.rotation.y = yaw; const low = y - top - .1;
     for (let i = 0; i < 9; i++) b.add('wood', box(.215, .5 - low, .05, -.92 + i * .23, (.5 + low) / 2, .3), null, .9, i % 2 ? 0xb89a72 : 0xa48660); b.add('wood', box(2.14, .06, .62, 0, .52, .08), null, .8, 0xc9ab80).add('wood', box(.05, .5 - low, .5, -1, (.5 + low) / 2, .05), null, .9, 0xa48660).add('wood', box(.05, .5 - low, .5, 1, (.5 + low) / 2, .05), null, .9, 0xa48660);
     for (const q of [-1, 1]) { b.add('wood', box(.08, 1.62 - low, .08, q * 1.06, (1.62 + low) / 2, .34), null, .9, 0x8d6f4d).add('wood', box(.08, 1.95 - low, .08, q * 1.06, (1.95 + low) / 2, -.75), null, .9, 0x8d6f4d); } b.add('wood', box(2.2, .05, .3, 0, .78, -.68), null, .8, 0xb08f66).add('wood', box(2.2, 1.25, .04, 0, 1.1, -.82), null, .7, 0x7d654a);
     for (let i = 0; i < 10; i++) { const c = i % 2 ? 0xf0e6cc : 0xb8322a, X = -1.17 + i * .26; b.add('cloth', new THREE.BoxGeometry(.26, .03, 1.5).rotateX(.29).translate(X, 1.76, -.18), null, 1.2, c).add('cloth', box(.26, .16, .02, X, 1.47, .55), null, 1.2, c); }
