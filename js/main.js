@@ -32,8 +32,8 @@ import { makeShop, makeCosmetics, buildStands, makeCoins, ITEMS, furOf } from '.
 const $ = id => document.getElementById(id), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('bb_' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('bb_' + k, JSON.stringify(v)); } catch {} } };
 const EYE = .72; // how high an ape's eyes are off the ground
-const opt = { gun: 'tommy', arms: true, snap: true, tunnel: true, left: false, fur: [3, 3, 3], helm: 0, armor: 0, volume: 1.2, blood: true, cam: true, vrBots: false, words: false, sky: 'Changes', map: 'beach', nick: Math.random() * NICK.length | 0, ...store.get('opt', {}) }; audio.volume = opt.volume; if (!MAPS[opt.map] || MAPS[opt.map].hidden) opt.map = 'beach';
-const save = () => store.set('opt', opt);
+const opt = { gun: 'tommy', arms: true, snap: true, tunnel: true, left: false, fur: [3, 3, 3], helm: 15, armor: 15, volume: 1.2, blood: true, cam: true, vrBots: false, words: false, sky: 'Changes', map: 'beach', nick: Math.random() * NICK.length | 0, ...store.get('opt', {}) }; audio.volume = opt.volume; if (!MAPS[opt.map] || MAPS[opt.map].hidden) opt.map = 'beach';
+const save = () => store.set('opt', opt); if (!store.get('bare')) { opt.helm = opt.armor = 15; store.set('bare', 1); save(); } // the new apes start without army gear
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
