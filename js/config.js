@@ -28,8 +28,11 @@ export const CONFIG = {
   // --- day and night: how many minutes one whole day and night takes ---
   dayMinutes: 10,
   // --- moving with your arms ---
-  armPower: 1.35,         // bigger = every push throws you further
-  armTopSpeed: 7.5,       // metres per second
+  armPower: 1.1,          // bigger = every push throws you further
+  armTopSpeed: 6.5,       // metres per second
+  armMinSpeed: .4,        // slower pushes than this don't throw you
+  armMemory: .09,         // seconds of arm movement that count for your jump
+  armReach: 1.5,          // how far your arms can reach, in metres
   armSwim: 3.4,           // how hard you pull through the water
   gravity: 9.8,
   // --- moving with the thumbstick or keyboard ---
