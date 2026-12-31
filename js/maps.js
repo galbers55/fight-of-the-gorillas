@@ -14,7 +14,7 @@ export function makeCamp(scene, mats) { // two board walls that hold the weapons
   b.build(g, mats); g.traverse(m => { m.castShadow = false; }); g.visible = false; scene.add(g);
   let on = 'beach'; const camp = { g,
     has: (x, z) => on !== 'beach' && Math.abs(x - g.position.x) < 1.6 && Math.abs(z - g.position.z) < 2.6,
-    use(map) { on = map; const M = MAPS[map]; g.visible = map !== 'beach'; g.position.set(M.x, groundH(M.x, M.z) + .02, M.z); g.updateMatrixWorld(true);
+    use(map) { on = map; const M = MAPS[map]; g.visible = map !== 'beach' && map !== 'lobby'; g.position.set(M.x, groundH(M.x, M.z) + .02, M.z); g.updateMatrixWorld(true);
       if (g.visible && !solids[map]) solids[map] = [-1, 1].map(s => addSolid(M.x + s * 1.54, g.position.y + .7, M.z - .25, .07, .75, 2, 0, 'wood')); for (const k in solids) for (const s of solids[k]) s.off = k !== map; } };
   return camp;
 }
