@@ -34,3 +34,6 @@ Lobby (js/lobby.js, js/places.js): the hall where you start and pick a map from 
 Christmas outfits (js/outfits.js): hats, coats and prices are in OUTFIT and in ITEMS in js/shop.js.
 Computer soldiers' aim and damage: enemyAim, enemyWild, enemyLearn, enemyLead, enemyDamage and enemyHeadshot in js/config.js.
 Moving with your arms: only the hands and the chest touch the floor (player.low in js/main.js).
+World War 1 and 2 guns and the M16 (js/oldguns.js): shapes there, numbers in js/config.js, wall pages in SETS.
+RC car and drone (js/gadgets.js): speed, battery and boom are under rc and drone in js/config.js.
+Lightning wrap and the makers-only giant face: js/shop.js (storm, face) and js/outfits.js.

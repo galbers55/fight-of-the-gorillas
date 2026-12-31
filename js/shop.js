@@ -28,39 +28,45 @@ const PAT = {
   candy: (u, v, o) => { const t = ((u * 3 + v * 3) % 1 + 1) % 1; set(o, [208, 28, 40], [250, 247, 242], smooth(.0, .03, t) * (1 - smooth(.5, .53, t))); if (t > .7 && t < .77) set(o, [208, 28, 40], o, 0); },
   santa: (u, v, o) => plush(o, u, v, [148, 14, 20], [196, 28, 34]), elf: (u, v, o) => plush(o, u, v, [22, 98, 42], [40, 140, 62]), deer: (u, v, o) => plush(o, u, v, [96, 60, 32], [138, 92, 54]),
   snow: (u, v, o) => { const [d] = nearest(sprinkles, u, v); set(o, [226, 234, 242], [250, 252, 255], fbm(u * 8, v * 8, 3, 8)); if (d < .012) set(o, [190, 215, 245], [190, 215, 245], 0); },
+  black: (u, v, o) => plush(o, u, v, [15, 15, 17], [40, 40, 44]),
+  storm: (u, v, o) => { const z = (a, b) => Math.abs(fbm(u * 3 + a, v * 3 + b, 4, 3) - .5), L = d => 1 - smooth(.006, .03, d), g = d => (1 - smooth(0, .13, d)) * .4, r = z(0, 0), b = z(1, 2); set(o, [8, 7, 20], [8, 7, 20], 0); o[0] += 247 * clamp(L(r) + g(r), 0, 1); o[2] += 235 * clamp(L(b) + g(b), 0, 1); o[1] += 170 * L(b) + 60 * L(r); o[1] = Math.min(255, o[1]); },
   gold: (u, v, o) => { set(o, [255, 186, 52], [255, 214, 104], noise(u * 6, v * 6, 6)); },
 };
-const GLOW = { lava: .75, galaxy: .3, rainbow: .12 }, texs = {}, pics = {};
+const GLOW = { storm: 1, lava: .75, galaxy: .3, rainbow: .12 }, texs = {}, pics = {};
 const pat = k => texs[k] ||= toTex(pics[k] = pixels(256, PAT[k])), patCanvas = k => (pat(k), pics[k]);
 
 // ---------- everything you can buy ----------
 export const ITEMS = {
-  outfit: [['ginger', 'Gingerbread', 500], ['santa', 'Santa', 400], ['elf', 'Elf', 300], ['deer', 'Reindeer', 350], ['snowman', 'Snowman', 450], ['candy', 'Candy cane', 400]],
-  wrap: [['banana', 'Banana', 100], ['camo', 'Jungle camo', 150], ['gum', 'Bubblegum', 200], ['candy', 'Candy cane', 250], ['ginger', 'Gingerbread', 250], ['tiger', 'Tiger', 400], ['lava', 'Lava', 750], ['galaxy', 'Galaxy', 1000], ['gold', 'Solid gold', 2000]],
+  outfit: [['ginger', 'Gingerbread', 500], ['santa', 'Santa', 400], ['elf', 'Elf', 300], ['deer', 'Reindeer', 350], ['snowman', 'Snowman', 450], ['candy', 'Candy cane', 400], ['face', 'Giant face', 0, null, true]], // true at the end = only for the makers of the game
+  wrap: [['banana', 'Banana', 100], ['camo', 'Jungle camo', 150], ['gum', 'Bubblegum', 200], ['candy', 'Candy cane', 250], ['ginger', 'Gingerbread', 250], ['tiger', 'Tiger', 400], ['lava', 'Lava', 750], ['galaxy', 'Galaxy', 1000], ['gold', 'Solid gold', 2000], ['storm', 'Lightning', 1000000]],
   skin: [['zebra', 'Zebra', 200], ['leopard', 'Leopard', 300], ['tiger', 'Tiger', 400], ['rainbow', 'Rainbow', 600], ['lava', 'Lava', 900], ['galaxy', 'Galaxy', 1200], ['gold', 'Golden ape', 2500]],
   trail: [['ice', 'Ice blue', 100, [.15, .62, 1]], ['slime', 'Slime green', 100, [.25, 1, .12]], ['pink', 'Hot pink', 150, [1, .16, .62]], ['fire', 'Fire red', 200, [1, .1, .03]], ['rainbow', 'Rainbow', 500, 'rainbow']],
 };
-export const furOf = (outfit, skin) => outfit ? outfit === 'snowman' ? 'snow' : outfit : skin; // the pattern on the fur: an outfit goes over a skin
+export const furOf = (outfit, skin) => outfit ? outfit === 'snowman' ? 'snow' : outfit === 'face' ? 'black' : outfit : skin; // the pattern on the fur: an outfit goes over a skin
 const TABS = [['outfit', 'Outfits'], ['wrap', 'Gun wraps'], ['skin', 'Ape skins'], ['trail', 'Bullet trails']], item = (t, k) => ITEMS[t].find(i => i[0] === k), num = n => n.toLocaleString('en-US');
 
 // Paint a pattern over a material, from all sides, so it never stretches.
 function patterned(mat, U, body, key) {
   mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 pP;varying vec3 pN;').replace('#include <begin_vertex>', '#include <begin_vertex>\npP=position;pN=normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 pP;varying vec3 pN;uniform sampler2D pT;uniform float pS;uniform float pG;uniform float pOn;vec3 pC=vec3(0.);\nvec3 tri(){vec3 w=pow(abs(normalize(pN)),vec3(5.));w/=w.x+w.y+w.z;vec3 p=pP*pS;return texture2D(pT,p.zy).rgb*w.x+texture2D(pT,p.xz).rgb*w.y+texture2D(pT,p.xy).rgb*w.z;}').replace('#include <color_fragment>', body).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=pC*pG*pOn*dot(pC,vec3(.6,.3,.1));'); };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 pP;varying vec3 pN;uniform sampler2D pT;uniform float pS;uniform float pG;uniform float pOn;uniform float pA;uniform float pTm;uniform float pF;vec3 pC=vec3(0.);\nvec3 triAt(vec3 p){vec3 w=pow(abs(normalize(pN)),vec3(5.));w/=w.x+w.y+w.z;return texture2D(pT,p.zy).rgb*w.x+texture2D(pT,p.xz).rgb*w.y+texture2D(pT,p.xy).rgb*w.z;}vec3 tri(){return triAt(pP*pS);}').replace('#include <color_fragment>', body).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=pA>.5?pC*pOn:pC*pG*pOn*dot(pC,vec3(.6,.3,.1));'); };
   mat.customProgramCacheKey = () => key;
 }
-const uni = s => ({ pT: { value: null }, pS: { value: s }, pG: { value: 0 }, pOn: { value: 0 } });
+const TM = { value: 0 }, uni = s => ({ pA: { value: 0 }, pTm: TM, pF: { value: 0 }, pT: { value: null }, pS: { value: s }, pG: { value: 0 }, pOn: { value: 0 } });
+// The lightning wrap: red and blue bolts that crawl over the gun in opposite directions, jump and flicker. pF goes up when you shoot.
+const WRAP = `float sh=max(vColor.r,max(vColor.g,vColor.b));if(pA>.5){float k=floor(pTm*7.);vec3 j=fract(sin(vec3(k,k+3.,k+7.)*91.7)*4375.5)*.05;vec3 ra=triAt(pP*pS+vec3(pTm*.13,-pTm*.21,pTm*.17)+j),bl=triAt(pP*pS*1.15+vec3(-pTm*.19,pTm*.16,-pTm*.23)-j);float fr=.55+.45*sin(pTm*9.+sin(pTm*3.7)*4.),fb=.55+.45*sin(pTm*7.3+2.+sin(pTm*4.9)*4.);float R=ra.r*ra.r*(.45+.75*fr+pF*1.3),B=bl.b*bl.b*(.45+.75*fb+pF*1.3);pC=vec3(.012,.01,.035)+vec3(1.,.06,.05)*R+vec3(.07,.28,1.)*B+vec3(1.)*(smoothstep(.75,1.,ra.r)*fr+smoothstep(.75,1.,bl.b)*fb)*.12+vec3(.2,.22,.7)*pF*.2;diffuseColor.rgb=pC*.5;}else{pC=tri();diffuseColor.rgb=pC*(.35+.65*smoothstep(0.,.12,sh));}`;
 export function makeCosmetics(GM, env, SKIN) {
   const wm = new THREE.MeshStandardMaterial({ vertexColors: true, envMap: env, envMapIntensity: .9, side: THREE.DoubleSide, roughness: .5, metalness: .1 }), WU = uni(3.4), FU = uni(5);
-  patterned(wm, WU, 'pC=tri();float sh=max(vColor.r,max(vColor.g,vColor.b));diffuseColor.rgb=pC*(.35+.65*smoothstep(0.,.12,sh));', 'wrap'); WU.pOn.value = 1;
+  patterned(wm, WU, WRAP, 'wrap'); WU.pOn.value = 1;
   patterned(GM.fur, FU, '#include <color_fragment>\npC=tri();diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*pC*1.7,pOn);', 'furskin'); FU.pT.value = pat('zebra');
-  const wm2 = wm.clone(), WU2 = uni(3.4); patterned(wm2, WU2, 'pC=tri();float sh=max(vColor.r,max(vColor.g,vColor.b));diffuseColor.rgb=pC*(.35+.65*smoothstep(0.,.12,sh));', 'wrap'); WU2.pOn.value = 1; // the same for your friend
+  const wm2 = wm.clone(), WU2 = uni(3.4); patterned(wm2, WU2, WRAP, 'wrap'); WU2.pOn.value = 1; // the same for your friend
   const home = new Map();
   return {
-    wrap(k, list) { if (k) { WU.pT.value = pat(k); WU.pG.value = GLOW[k] || 0; wm.metalness = k === 'gold' ? 1 : .1; wm.roughness = k === 'gold' ? .28 : .5; } for (const g of list) g.traverse(m => { if (!m.isMesh || !(m.name === 'steel' || m.name === 'wood')) return; if (!home.has(m)) home.set(m, m.material); m.material = k ? wm : home.get(m); }); },
+    // the lightning moves all the time and lights up with every shot (it stays bright while you keep firing, so it never strobes)
+    tick(dt) { TM.value = (TM.value + dt) % 1000; for (const U of [WU, WU2]) U.pF.value = Math.max(0, U.pF.value - dt * 4.5); }, flash(pal) { (pal ? WU2 : WU).pF.value = 1; }, storm: WU,
+    wrap(k, list) { WU.pA.value = k === 'storm' ? 1 : 0; if (k) { WU.pT.value = pat(k); WU.pG.value = GLOW[k] || 0; wm.metalness = k === 'gold' ? 1 : .1; wm.roughness = k === 'gold' ? .28 : .5; } for (const g of list) g.traverse(m => { if (!m.isMesh || !(m.name === 'steel' || m.name === 'wood')) return; if (!home.has(m)) home.set(m, m.material); m.material = k ? wm : home.get(m); }); },
     // your friend's gun: a copy of ours in its own paint, wearing their wrap. And their skin.
     copy(g) { const u = g.userData; g.userData = {}; const c = g.clone(); g.userData = u; const a = [], b = []; g.traverse(m => a.push(m)); c.traverse(m => b.push(m)); b.forEach((m, i) => { if (a[i] === u.mag) m.visible = true; if (m.isMesh) m.userData.plain = home.get(a[i]) || a[i].material; }); c.matrixAutoUpdate = false; return c; },
-    pal(skin, wrap, g) { if (skin) { SKIN.pT2.value = pat(skin); SKIN.pG2.value = GLOW[skin] || 0; } if (wrap) { WU2.pT.value = pat(wrap); WU2.pG.value = GLOW[wrap] || 0; wm2.metalness = wrap === 'gold' ? 1 : .1; wm2.roughness = wrap === 'gold' ? .28 : .5; } g.traverse(m => { if (m.isMesh) m.material = wrap && (m.name === 'steel' || m.name === 'wood') ? wm2 : m.userData.plain; }); },
+    pal(skin, wrap, g) { if (skin) { SKIN.pT2.value = pat(skin); SKIN.pG2.value = GLOW[skin] || 0; } WU2.pA.value = wrap === 'storm' ? 1 : 0; if (wrap) { WU2.pT.value = pat(wrap); WU2.pG.value = GLOW[wrap] || 0; wm2.metalness = wrap === 'gold' ? 1 : .1; wm2.roughness = wrap === 'gold' ? .28 : .5; } g.traverse(m => { if (m.isMesh) m.material = wrap && (m.name === 'steel' || m.name === 'wood') ? wm2 : m.userData.plain; }); },
     skin(k) { FU.pOn.value = k ? 1 : 0; if (k) { FU.pT.value = SKIN.pT.value = pat(k); FU.pG.value = SKIN.pG.value = GLOW[k] || 0; } },
   };
 }
@@ -79,7 +85,7 @@ function plainPic(t, gun) { if (t === 'wrap') return gun; if (t === 'trail') ret
 // ---------- the bank ----------
 export function makeShop({ store, say, audio, onChange }) {
   let S = null;
-  const bank = { money: M.gift, kills: 0, own: [], outfit: null, wrap: null, skin: null, trail: null, ...store.get('bank', {}) }, keep = () => store.set('bank', bank), owns = (t, k) => S?.dev || bank.own.includes(t + ':' + k); if (!(bank.money >= 0)) bank.money = 0; for (const t in ITEMS) if (bank[t] && !(owns(t, bank[t]) && item(t, bank[t]))) bank[t] = null;
+  const bank = { money: M.gift, kills: 0, own: [], outfit: null, wrap: null, skin: null, trail: null, ...store.get('bank', {}) }, keep = () => store.set('bank', bank), owns = (t, k) => S?.dev || (bank.own.includes(t + ':' + k) && !item(t, k)?.[4]); if (!(bank.money >= 0)) bank.money = 0; for (const t in ITEMS) if (bank[t] && !(owns(t, bank[t]) && item(t, bank[t]))) bank[t] = null;
   S = { bank, dev: false,
     setDev() { S.dev = true; const w = store.get('devwear', {}); for (const t in ITEMS) if (w[t] && item(t, w[t])) bank[t] = w[t]; onChange(); }, // the makers of the game own everything; see whoPlays in main.js
     tab: 'outfit', sel: null, streak: 0, cheers: [], gun: null, stand: false,
@@ -97,7 +103,7 @@ export function makeShop({ store, say, audio, onChange }) {
       S.page = page; const t = S.tab, tabs = { tabs: TABS.map(([k, n]) => ({ t: n, on: k === t, f: () => { S.tab = k; S.sel = null; onChange(); } })) }, back = { t: S.stand ? 'Back to the battle' : 'Back', f: () => go('') }, have = S.dev ? 'You made this game, so you own everything!' : `You have ${num(bank.money)} Monk Money.`;
       if (page === 'locker') { const L = [[null, 'Plain'], ...ITEMS[t].filter(i => owns(t, i[0]))]; return { title: 'Locker', sub: L.length > 1 ? 'Pick what you want to wear.' : 'Nothing here yet. Buy something in the shop!', rows: [tabs, { tiles: L.map(([k, n]) => ({ t: n, pic: S.pic(t, k), note: bank[t] === k ? 'Wearing it' : 'Owned', on: bank[t] === k, f: () => S.wear(t, k) })) }, { t: 'Go to the shop', f: () => go('shop') }, ...extra, back] }; }
       const s = S.sel && item(t, S.sel), got = s && owns(t, s[0]), short = s ? s[2] - bank.money : 0;
-      return { title: 'Monk Money shop', sub: S.dev ? have : have + ' ' + (S.hint || ''), rows: [tabs, { tiles: ITEMS[t].map(([k, n, p]) => ({ t: n, pic: S.pic(t, k), note: owns(t, k) ? 'Owned' : num(p), coin: !owns(t, k), on: S.sel === k, f: () => { S.sel = S.sel === k ? null : k; onChange(); } })) },
+      return { title: 'Monk Money shop', sub: S.dev ? have : have + ' ' + (S.hint || ''), rows: [tabs, { tiles: ITEMS[t].filter(i => !i[4] || S.dev).map(([k, n, p]) => ({ t: n, pic: S.pic(t, k), note: owns(t, k) ? 'Owned' : num(p), coin: !owns(t, k), on: S.sel === k, f: () => { S.sel = S.sel === k ? null : k; onChange(); } })) },
         !s ? { t: 'Pick something to look at', big: true, dim: true, f() {} } : got ? { t: bank[t] === s[0] ? `You are wearing ${s[1]}` : `Put on ${s[1]}`, big: true, dim: bank[t] === s[0], f: () => S.wear(t, s[0]) } : short > 0 ? { t: `You need ${num(short)} more Monk Money`, big: true, dim: true, f: () => audio.click(400) } : { t: `Buy ${s[1]} for ${num(s[2])}`, big: true, f: () => S.buy(t, s[0]) },
         { t: 'Go to your locker', f: () => go('locker') }, back] };
     } };

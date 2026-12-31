@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import { Batch, box, xform } from './world.js';
 import { canvas, toTex } from './util.js';
 import { cyl, slab, finish, BLUE, DARK, WORN, makeTommy, makeRifle } from './guns.js';
-const V = (x, y, z) => new THREE.Vector3(x, y, z), POLY = 0x25272a, HOLE = 0x050505;
-const trigger = (b, y, z) => b.add('steel', new THREE.TorusGeometry(.024, .003, 6, 18).rotateY(Math.PI / 2).scale(1, .8, 1.2).translate(0, y, z), null, 5, BLUE).add('steel', box(.005, .024, .006, 0, y + .003, z + .006), null, 5, WORN);
-const grip = (b, y, mat = 'black', c = POLY) => b.add(mat, slab([[-.024, y], [.02, y], [.004, -.055], [-.01, -.068], [-.046, -.06]], .034, .007), null, 4, c);
-const bananas = (mats, n, w, d, step, turn, c) => { const b = new Batch(), g = new THREE.Group(); let y = 0, z = 0, a = 0; for (let i = 0; i < n; i++) { b.add('steel', box(w, step * 1.25, d), xform(0, y - Math.cos(a) * step / 2, z - Math.sin(a) * step / 2, a), 6, c); if (i % 2) b.add('steel', box(w + .003, .004, d * .9), xform(0, y - Math.cos(a) * step / 2, z - Math.sin(a) * step / 2, a), 6, DARK); y -= Math.cos(a) * step; z -= Math.sin(a) * step; a += turn; } b.build(g, mats); return g; };
+export const V = (x, y, z) => new THREE.Vector3(x, y, z), POLY = 0x25272a, HOLE = 0x050505;
+export const trigger = (b, y, z) => b.add('steel', new THREE.TorusGeometry(.024, .003, 6, 18).rotateY(Math.PI / 2).scale(1, .8, 1.2).translate(0, y, z), null, 5, BLUE).add('steel', box(.005, .024, .006, 0, y + .003, z + .006), null, 5, WORN);
+export const grip = (b, y, mat = 'black', c = POLY) => b.add(mat, slab([[-.024, y], [.02, y], [.004, -.055], [-.01, -.068], [-.046, -.06]], .034, .007), null, 4, c);
+export const bananas = (mats, n, w, d, step, turn, c) => { const b = new Batch(), g = new THREE.Group(); let y = 0, z = 0, a = 0; for (let i = 0; i < n; i++) { b.add('steel', box(w, step * 1.25, d), xform(0, y - Math.cos(a) * step / 2, z - Math.sin(a) * step / 2, a), 6, c); if (i % 2) b.add('steel', box(w + .003, .004, d * .9), xform(0, y - Math.cos(a) * step / 2, z - Math.sin(a) * step / 2, a), 6, DARK); y -= Math.cos(a) * step; z -= Math.sin(a) * step; a += turn; } b.build(g, mats); return g; };
 
 function makeSmg(mats) {
   const b = new Batch(), g = new THREE.Group(), y = .075;
@@ -87,10 +87,10 @@ export const KEYS = ['tommy', 'smg', 'ak47', 'lmg', 'marksman', 'sniper', 'rocke
 export function makeGuns(mats) { return { tommy: makeTommy(mats), smg: makeSmg(mats), ak47: makeAk(mats), lmg: makeLmg(mats), marksman: makeRifle(mats), sniper: makeRifle(mats, true), rocket: makeRocket(mats), laser: makeLaser(mats), knife: makeKnife(mats), minigun: makeMinigun(mats) }; }
 
 // The rack: every weapon hangs on the inside walls of the landing boat, joined into one mesh per material so it stays quick to draw.
-const SPOT = { tommy: [-1, .5, 1.02], smg: [-1, -.8, 1.02], ak47: [-1, .5, .56], lmg: [-1, -.8, .56], marksman: [1, .5, 1.02], sniper: [1, -.8, 1.02], rocket: [1, .5, .56], laser: [1, -.8, .56], knife: [-1, -1.85, .8], minigun: [1, -1.95, .8] };
-export function buildRack(guns, mats, names, keys = KEYS, boards = true) {
+export const SPOT = { tommy: [-1, .5, 1.02], smg: [-1, -.8, 1.02], ak47: [-1, .5, .56], lmg: [-1, -.8, .56], marksman: [1, .5, 1.02], sniper: [1, -.8, 1.02], rocket: [1, .5, .56], laser: [1, -.8, .56], knife: [-1, -1.85, .8], minigun: [1, -1.95, .8] };
+export function buildRack(guns, mats, names, keys = KEYS, boards = true, places = SPOT) {
   const g = new THREE.Group(), b = new Batch(), spots = [], joined = {}, I = new THREE.Matrix4(), H = Math.round(512 / 10 * keys.length), c = canvas(512, H), x = c.getContext('2d'), P = [], U = []; x.fillStyle = '#2b2f20'; x.fillRect(0, 0, 512, H); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 40px Saira, Arial, sans-serif';
-  keys.forEach((k, i) => { const [s, z, y] = SPOT[k], G = guns[k]; G.position.set(0, 0, 0); G.quaternion.identity(); G.updateMatrixWorld(true); const B = new THREE.Box3(); G.traverse(m => { if (m.isMesh && !m.material.isShaderMaterial) B.expandByObject(m); }); const cz = (B.min.z + B.max.z) / 2, at = new THREE.Matrix4().makeTranslation(s * 1.36, y - .06, z - cz);
+  keys.forEach((k, i) => { const [s, z, y] = places[k], G = guns[k]; G.position.set(0, 0, 0); G.quaternion.identity(); G.updateMatrixWorld(true); const B = new THREE.Box3(); G.traverse(m => { if (m.isMesh && !m.material.isShaderMaterial) B.expandByObject(m); }); const cz = (B.min.z + B.max.z) / 2, at = new THREE.Matrix4().makeTranslation(s * 1.36, y - .06, z - cz);
     G.traverse(m => { if (!m.isMesh || m.material.isShaderMaterial) return; const n = Object.keys(mats).find(q => mats[q] === m.material); (joined[n] ||= []).push(m.geometry.clone().applyMatrix4(I.multiplyMatrices(at, m.matrixWorld))); });
     const L = Math.min(.8, B.max.z - B.min.z); for (const e of [-.3, .3]) b.add('steel', box(.17, .02, .025, s * 1.405, y - .075 + (k === 'knife' ? .04 : 0), z + e * L), null, 4, DARK).add('steel', box(.012, .06, .025, s * 1.325, y - .055 + (k === 'knife' ? .04 : 0), z + e * L), null, 4, DARK);
     spots.push({ k, p: V(s * 1.36, y, z), len: B.max.z - B.min.z }); const N = keys.length, r = i / N, r1 = (i + 1) / N, X = s * 1.31, w = .27, h = .042, Y = y - .135; x.fillStyle = i % 2 ? '#2b2f20' : '#30341f'; x.fillRect(0, i * H / N, 512, H / N + 1); x.fillStyle = '#f2ead6'; x.fillText(names[k], 256, (i + .5) * H / N, 490);

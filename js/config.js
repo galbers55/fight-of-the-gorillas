@@ -12,7 +12,7 @@ export const CONFIG = {
   headshotDamage: 50,     // any gun: 2 headshots and you're out
   healAfterSeconds: 7,    // stay safe this long and your health slowly comes back
   respawnSeconds: 3,      // respawns are unlimited
-  spotSeconds: 10,        // splashes of blood on the ground dry and fade away in this time (Settings > Blood turns blood off)
+  spotSeconds: 16,        // splashes of blood on the ground dry and fade away in this time (Settings > Blood turns blood off)
   bodySeconds: 90, // how long knocked-out apes stay on the ground
   // --- Monk Money (earned by playing, never bought) ---
   money: {
@@ -76,6 +76,22 @@ export const CONFIG = {
     rocket:   { name: 'Rocket launcher', mag: 1, rate: 1,    auto: false, damage: 100, speed: 48, spread: 0.002, kick: 0.08, reload: 2.8, blast: 4.5, noCock: true, about: 'Big boom. One rocket at a time.' }, // blast = how many metres the boom reaches
     laser:    { name: 'Laser gun',      only: true, mag: 60, rate: 10,   auto: true,  damage: 25, speed: 0,   spread: 0.001, kick: 0.001, reload: 2.2, beam: true, noCock: true, about: 'The strongest gun! Shoots perfectly straight.' },
     minigun:  { name: 'Minigun',        mag: 200, rate: 25,  auto: true,  damage: 10, speed: 240, spread: 0.02,  kick: 0.005, reload: 3.6, spin: .7, level: 25, noCock: true, about: '200 bullets! Hold to spin it up.' }, // spin = seconds until the barrels are fast enough, level = the level you need
+    // World War 2 and World War 1 guns, and the M16 (era = the small word on the menu)
+    m16:      { name: 'M16',            mag: 30, rate: 12.5, auto: true,  damage: 9,  speed: 320, spread: 0.005, kick: 0.015, reload: 2.0, about: 'Fast, straight and easy to hold.' },
+    garand:   { name: 'M1 Garand',      mag: 8,  rate: 4,    auto: false, damage: 30, speed: 290, spread: 0.002, kick: 0.045, reload: 1.8, clip: 'clip', about: 'World War 2. 8 strong shots, as fast as you click.' },
+    mp40:     { name: 'MP 40',          mag: 32, rate: 8.5,  auto: true,  damage: 6,  speed: 190, spread: 0.007, kick: 0.009, reload: 1.8, about: 'World War 2. Slow, calm and easy to aim.' },
+    ppsh:     { name: 'PPSh-41',        mag: 71, rate: 16.5, auto: true,  damage: 5,  speed: 200, spread: 0.018, kick: 0.011, reload: 2.8, clip: 'drum', about: 'World War 2. 71 bullets, sprays like crazy.' },
+    stg44:    { name: 'StG 44',         mag: 30, rate: 8.5,  auto: true,  damage: 11, speed: 240, spread: 0.007, kick: 0.02,  reload: 2.2, about: 'World War 2. The first assault rifle ever.' },
+    bar:      { name: 'BAR',            mag: 20, rate: 8.5,  auto: true,  damage: 16, speed: 270, spread: 0.009, kick: 0.028, reload: 2.4, about: 'World War 2. Big bullets, only 20 of them.' },
+    mg42:     { name: 'MG 42',          mag: 75, rate: 20,   auto: true,  damage: 8,  speed: 260, spread: 0.022, kick: 0.015, reload: 4.4, clip: 'ammo drum', about: 'World War 2. 20 bullets a second. Hold it with two hands!' },
+    colt:     { name: 'Colt 1911',      mag: 7,  rate: 5,    auto: false, damage: 17, speed: 170, spread: 0.006, kick: 0.03,  reload: 1.3, about: 'Pistol from both World Wars. Hits hard.' },
+    lee:      { name: 'Lee-Enfield',    mag: 10, rate: 1.4,  auto: false, damage: 55, speed: 340, spread: 0.0008, kick: 0.07, reload: 2.6, clip: 'clip', about: 'World War 1. Two hits win, no scope.' },
+    trench:   { name: 'Trench shotgun', mag: 6,  rate: 1.4,  auto: false, damage: 12, speed: 170, spread: 0.045, kick: 0.09,  reload: 2.6, pellets: 9, clip: 'pack of shells', about: 'World War 1. 9 little balls at once. Super strong up close.' }, // pellets = balls in one shot
+    lewis:    { name: 'Lewis gun',      mag: 47, rate: 9,    auto: true,  damage: 13, speed: 250, spread: 0.014, kick: 0.018, reload: 3.4, clip: 'round pan', about: 'World War 1. The round pan on top holds 47.' },
+    luger:    { name: 'Luger pistol',   mag: 8,  rate: 6,    auto: false, damage: 14, speed: 190, spread: 0.004, kick: 0.022, reload: 1.3, about: 'World War 1. Small, quick and very exact.' },
+    // throw it, then YOU are it. fly = how fast (metres a second), battery = seconds, wait = seconds until you get a new one
+    rc:       { name: 'RC car',         mag: Infinity, rate: 1, auto: false, damage: 100, speed: 0, spread: 0, kick: 0, reload: 0, blast: 5.5, fly: 11, battery: 40, wait: 4, noCock: true, about: 'Throw it, then drive it! It blows up when it hits something.' },
+    drone:    { name: 'Drone',          mag: Infinity, rate: 1, auto: false, damage: 100, speed: 0, spread: 0, kick: 0, reload: 0, blast: 5,   fly: 13, battery: 40, wait: 4, noCock: true, about: 'Throw it, then fly it! It blows up when it hits something.' },
     knife:    { name: 'Knife',          mag: Infinity, rate: 2.4, auto: false, damage: 50, speed: 0, spread: 0, kick: 0, reload: 0, reach: 1.7, about: 'Swing it! Two hits win. Never runs out.' },
     mg:       { name: 'Machine gun',    mag: Infinity, rate: 12, auto: true, damage: 15, speed: 240, spread: 0.007, kick: 0.004, reload: 0 },
   },
