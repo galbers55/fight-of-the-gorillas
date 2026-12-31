@@ -1,6 +1,7 @@
 // Makes everything you can see solid. The hand-made boxes in world.js cover most things; this reads the real shapes of the wrecks,
 // boats, cars and roofs and remembers every top you could stand on and every side you could bump into that has no box yet.
 import * as THREE from 'three';
+import { placeAt } from './places.js';
 import { groundH, floorH, nearSolids } from './world.js';
 
 const S = .2, R = .25, tops = new Map(), sides = new Set(), OX = 1200, OZ = 2000, cell = (x, z) => (Math.floor(x / S) + OX) * 4096 + Math.floor(z / S) + OZ, row = y => Math.floor(y / R) + 32;
@@ -18,7 +19,7 @@ export function scanShapes(roots, skip) {
   const inside = (s, p, flat) => { const dx = p.x - s.x, dz = p.z - s.z; return (flat ? s.y + s.hy > p.y - .15 && s.y + s.hy < p.y + .38 : Math.abs(p.y - s.y) < s.hy + .1) && Math.abs(dx * s.c - dz * s.s) < s.hx + (flat ? .02 : .12) && Math.abs(dx * s.s + dz * s.c) < s.hz + (flat ? .02 : .12); }, pb = new THREE.Vector3(), pc = new THREE.Vector3();
   const boxed = flat => { pb.copy(a).add(b); pc.copy(a).add(c); for (const s of nearSolids(a.x, a.z)) if (!s.off && !s.noWalk && inside(s, a, flat) && inside(s, pb, flat) && inside(s, pc, flat)) return true; return false; }; // a box already covers this whole piece
   const tri = () => {
-    if (Math.abs(a.x) > 208 || a.z > 113 || a.z < -308) return; b.sub(a); c.sub(a); n.crossVectors(b, c); const area = n.length() / 2; if (area < .0015) return; const up = n.y / (area * 2), flat = up > .5; if (up < -.6 || (!flat && area < .02)) return;
+    const P = placeAt(a.x); if (a.x < P.x0 || a.x > P.x1 || a.z > P.z1 + 1 || a.z < P.z0 - 2) return; b.sub(a); c.sub(a); n.crossVectors(b, c); const area = n.length() / 2; if (area < .0015) return; const up = n.y / (area * 2), flat = up > .5; if (up < -.6 || (!flat && area < .02)) return;
     if (boxed(flat)) return; const m = Math.min(160, Math.ceil(b.length() / .13)), w = Math.min(160, Math.ceil(c.length() / .13));
     for (let i = 0; i <= m; i++) for (let j = 0, e = Math.floor(w * (1 - i / m)); j <= e; j++) { const u = i / m, v = j / w; put(a.x + b.x * u + c.x * v, a.y + b.y * u + c.y * v, a.z + b.z * u + c.z * v, flat); }
   };

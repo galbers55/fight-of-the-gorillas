@@ -28,5 +28,5 @@ export const LANDS = [
   { name: 'the jungle', at: (x, z) => x < -84 && z < -108, n: [[-102, -138], [-122, -160], [-145, -178], [-145, -214], [-118, -206], [-172, -212], [-150, -258], [-116, -250], [-170, -184]], l: [[1], [0, 2, 4], [1, 3, 8], [2, 4, 5, 6], [1, 3, 7], [3, 8], [3, 7], [4, 6], [2, 5]],
     posts: [[-96, -146, 0], [-112, -134, 0], [-129, -153, 1], [-115, -166, 1], [-152, -171, 2], [-138, -186, 2], [-152, -221, 3], [-138, -207, 3], [-111, -199, 4], [-125, -213, 4], [-179, -205, 5], [-166, -219, 5], [-157, -251, 6], [-143, -265, 6], [-109, -257, 7], [-123, -243, 7]], gate: [[-92, -128, 0], [-150, -294, 6]] },
   hill(1), hill(-1)];
-export const landAt = (x, z) => Math.abs(x) < 84 ? null : LANDS.find(L => L.at(x, z)) || null;
+export const landAt = (x, z) => Math.abs(x) < 84 || x > 400 ? null : LANDS.find(L => L.at(x, z)) || null;
 export function routeIn(L, a, b) { const from = { [a]: -1 }, q = [a]; while (q.length) { const n = q.shift(); if (n === b) break; for (const k of L.l[n]) if (!(k in from)) { from[k] = n; q.push(k); } } const r = []; for (let n = b; n !== -1 && n !== undefined; n = from[n]) r.unshift(n); return r; }

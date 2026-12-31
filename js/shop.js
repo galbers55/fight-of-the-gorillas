@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { pixels, canvas, toTex, noise, fbm, smooth, clamp, rng } from './util.js';
+import { SPOT } from './lobby.js';
+import { outfitPic } from './outfits.js';
 import { Batch, addSolid, groundH, floorH, pushOut } from './world.js';
 
 const M = C.money, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -11,7 +13,7 @@ const set = (o, a, b, t) => { for (let i = 0; i < 3; i++) o[i] = a[i] + (b[i] - 
 const dots = (n, seed) => { const r = rng(seed); return Array.from({ length: n }, () => [r(), r(), .6 + r() * .7]); };
 const nearest = (P, u, v) => { let d = 9, k = 0; P.forEach((p, i) => { const x = Math.abs(u - p[0]), y = Math.abs(v - p[1]), q = Math.hypot(Math.min(x, 1 - x), Math.min(y, 1 - y)) / p[2]; if (q < d) { d = q; k = i; } }); return [d, k]; };
 const stripes = (u, v, n, w, seed) => Math.sin((v * n + (noise(u * 4 + seed, v * 4, 4) - .5) * w) * 6.2832);
-const leo = dots(26, 5), stars = dots(46, 9), nana = dots(9, 21), gum = dots(16, 3);
+const plush = (o, u, v, a, b) => set(o, a, b, fbm(u * 24, v * 24, 2, 24)), sprinkles = dots(26, 31), leo = dots(26, 5), stars = dots(46, 9), nana = dots(9, 21), gum = dots(16, 3);
 const PAT = {
   camo: (u, v, o) => { const n = fbm(u * 4, v * 4, 3, 4), m = fbm(u * 5 + 2, v * 5, 3, 5); const c = n > .56 ? [38, 44, 26] : m > .54 ? [122, 104, 66] : n > .44 ? [74, 92, 46] : [98, 116, 62]; set(o, c, c, 0); },
   banana: (u, v, o) => { set(o, [255, 205, 40], [255, 222, 90], noise(u * 3, v * 3, 3)); for (const [x, y, s] of nana) { let a = u - x, b = v - y; a -= Math.round(a); b -= Math.round(b); const t = s * 9, p = a * Math.cos(t) + b * Math.sin(t), q = -a * Math.sin(t) + b * Math.cos(t), c = q - p * p * 5 + .02; if (Math.abs(p) < .12 && Math.abs(c) < .034 * (1 - Math.pow(Math.abs(p) / .12, 3)) + .006) set(o, Math.abs(p) > .1 ? [70, 48, 20] : [120, 74, 10], [0, 0, 0], 0); } },
@@ -22,6 +24,10 @@ const PAT = {
   rainbow: (u, v, o) => { const t = ((u + v + (noise(u * 3, v * 3, 3) - .5) * .12) % 1 + 1) % 1, c = new THREE.Color().setHSL(t, .95, .55); o[0] = c.r * 255; o[1] = c.g * 255; o[2] = c.b * 255; },
   lava: (u, v, o) => { const n = Math.abs(fbm(u * 4, v * 4, 4, 4) - .5) * 9, h = noise(u * 16, v * 16, 16); set(o, [26, 16, 15], [52, 38, 34], h); if (n < 1) set(o, [255, 236, 120], n < .45 ? [255, 120, 14] : [140, 22, 6], clamp(n * 1.5, 0, 1)); },
   galaxy: (u, v, o) => { const n = fbm(u * 3, v * 3, 4, 3), m = fbm(u * 4 + 1, v * 4 + 2, 3, 4); set(o, [16, 10, 46], [150, 40, 190], smooth(.42, .72, n)); const q = smooth(.5, .7, m); o[0] += (30 - o[0]) * q * .7; o[1] += (120 - o[1]) * q * .7; o[2] += (235 - o[2]) * q * .7; const [d] = nearest(stars, u, v); if (d < .017) set(o, [255, 255, 255], [190, 200, 255], d / .017); },
+  ginger: (u, v, o) => { const n = fbm(u * 6, v * 6, 4, 6), w = Math.abs(((v * 2 + .035 * Math.sin(u * 37.7)) % 1 + 1) % 1 - .5); set(o, [150, 82, 30], [196, 120, 52], n); if (w < .032) set(o, [255, 250, 240], [236, 226, 210], w / .032); },
+  candy: (u, v, o) => { const t = ((u * 3 + v * 3) % 1 + 1) % 1; set(o, [208, 28, 40], [250, 247, 242], smooth(.0, .03, t) * (1 - smooth(.5, .53, t))); if (t > .7 && t < .77) set(o, [208, 28, 40], o, 0); },
+  santa: (u, v, o) => plush(o, u, v, [148, 14, 20], [196, 28, 34]), elf: (u, v, o) => plush(o, u, v, [22, 98, 42], [40, 140, 62]), deer: (u, v, o) => plush(o, u, v, [96, 60, 32], [138, 92, 54]),
+  snow: (u, v, o) => { const [d] = nearest(sprinkles, u, v); set(o, [226, 234, 242], [250, 252, 255], fbm(u * 8, v * 8, 3, 8)); if (d < .012) set(o, [190, 215, 245], [190, 215, 245], 0); },
   gold: (u, v, o) => { set(o, [255, 186, 52], [255, 214, 104], noise(u * 6, v * 6, 6)); },
 };
 const GLOW = { lava: .75, galaxy: .3, rainbow: .12 }, texs = {}, pics = {};
@@ -29,11 +35,13 @@ const pat = k => texs[k] ||= toTex(pics[k] = pixels(256, PAT[k])), patCanvas = k
 
 // ---------- everything you can buy ----------
 export const ITEMS = {
-  wrap: [['banana', 'Banana', 100], ['camo', 'Jungle camo', 150], ['gum', 'Bubblegum', 200], ['tiger', 'Tiger', 400], ['lava', 'Lava', 750], ['galaxy', 'Galaxy', 1000], ['gold', 'Solid gold', 2000]],
+  outfit: [['ginger', 'Gingerbread', 500], ['santa', 'Santa', 400], ['elf', 'Elf', 300], ['deer', 'Reindeer', 350], ['snowman', 'Snowman', 450], ['candy', 'Candy cane', 400]],
+  wrap: [['banana', 'Banana', 100], ['camo', 'Jungle camo', 150], ['gum', 'Bubblegum', 200], ['candy', 'Candy cane', 250], ['ginger', 'Gingerbread', 250], ['tiger', 'Tiger', 400], ['lava', 'Lava', 750], ['galaxy', 'Galaxy', 1000], ['gold', 'Solid gold', 2000]],
   skin: [['zebra', 'Zebra', 200], ['leopard', 'Leopard', 300], ['tiger', 'Tiger', 400], ['rainbow', 'Rainbow', 600], ['lava', 'Lava', 900], ['galaxy', 'Galaxy', 1200], ['gold', 'Golden ape', 2500]],
   trail: [['ice', 'Ice blue', 100, [.15, .62, 1]], ['slime', 'Slime green', 100, [.25, 1, .12]], ['pink', 'Hot pink', 150, [1, .16, .62]], ['fire', 'Fire red', 200, [1, .1, .03]], ['rainbow', 'Rainbow', 500, 'rainbow']],
 };
-const TABS = [['wrap', 'Gun wraps'], ['skin', 'Ape skins'], ['trail', 'Bullet trails']], item = (t, k) => ITEMS[t].find(i => i[0] === k), num = n => n.toLocaleString('en-US');
+export const furOf = (outfit, skin) => outfit ? outfit === 'snowman' ? 'snow' : outfit : skin; // the pattern on the fur: an outfit goes over a skin
+const TABS = [['outfit', 'Outfits'], ['wrap', 'Gun wraps'], ['skin', 'Ape skins'], ['trail', 'Bullet trails']], item = (t, k) => ITEMS[t].find(i => i[0] === k), num = n => n.toLocaleString('en-US');
 
 // Paint a pattern over a material, from all sides, so it never stretches.
 function patterned(mat, U, body, key) {
@@ -66,15 +74,15 @@ function trailPic(col) {
   const c = canvas(400, 150), g = c.getContext('2d'), G = g.createLinearGradient(40, 0, 350, 0), q = a => `rgba(${col.map(v => Math.round(Math.pow(v, .45) * 255))},${a})`; if (col === 'rainbow') for (let i = 0; i <= 8; i++) G.addColorStop(i / 8, `hsla(${i * 42},95%,60%,${.15 + i / 9})`); else { G.addColorStop(0, q(0)); G.addColorStop(1, q(1)); }
   g.strokeStyle = G; g.lineCap = 'round'; for (const [y, w] of [[45, 9], [82, 14], [118, 8]]) { g.lineWidth = w; g.beginPath(); g.moveTo(50 + y * .3, y + 14); g.quadraticCurveTo(210, y - 16, 330 - y * .2, y); g.stroke(); g.fillStyle = '#fff8e0'; g.beginPath(); g.arc(330 - y * .2, y, w * .6, 0, 7); g.fill(); } return c;
 }
-function plainPic(t, gun) { if (t === 'wrap') return gun; if (t === 'trail') return trailPic([1, .66, .03]); const c = canvas(400, 150), g = c.getContext('2d'); g.font = '600 34px Saira, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#d3cbb2'; g.fillText('Your own', 200, 68); g.fillText('fur color', 200, 108); return c; }
+function plainPic(t, gun) { if (t === 'wrap') return gun; if (t === 'trail') return trailPic([1, .66, .03]); if (t === 'outfit') { const c = canvas(400, 150), g = c.getContext('2d'); g.font = '600 34px Saira, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#d3cbb2'; g.fillText('Army gear', 200, 88); return c; } const c = canvas(400, 150), g = c.getContext('2d'); g.font = '600 34px Saira, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#d3cbb2'; g.fillText('Your own', 200, 68); g.fillText('fur color', 200, 108); return c; }
 
 // ---------- the bank ----------
 export function makeShop({ store, say, audio, onChange }) {
   let S = null;
-  const bank = { money: M.gift, kills: 0, own: [], wrap: null, skin: null, trail: null, ...store.get('bank', {}) }, keep = () => store.set('bank', bank), owns = (t, k) => S?.dev || bank.own.includes(t + ':' + k); if (!(bank.money >= 0)) bank.money = 0; for (const t in ITEMS) if (bank[t] && !(owns(t, bank[t]) && item(t, bank[t]))) bank[t] = null;
+  const bank = { money: M.gift, kills: 0, own: [], outfit: null, wrap: null, skin: null, trail: null, ...store.get('bank', {}) }, keep = () => store.set('bank', bank), owns = (t, k) => S?.dev || bank.own.includes(t + ':' + k); if (!(bank.money >= 0)) bank.money = 0; for (const t in ITEMS) if (bank[t] && !(owns(t, bank[t]) && item(t, bank[t]))) bank[t] = null;
   S = { bank, dev: false,
     setDev() { S.dev = true; const w = store.get('devwear', {}); for (const t in ITEMS) if (w[t] && item(t, w[t])) bank[t] = w[t]; onChange(); }, // the makers of the game own everything; see whoPlays in main.js
-    tab: 'wrap', sel: null, streak: 0, cheers: [], gun: null, stand: false,
+    tab: 'outfit', sel: null, streak: 0, cheers: [], gun: null, stand: false,
     earn(n, why) { bank.money += n; keep(); if (why) S.cheers.push(`${why} +${num(n)} Monk Money`); },
     // your level comes from all the knockouts you ever made
     get level() { return 1 + Math.floor(Math.sqrt(bank.kills / C.levelCurve) + 1e-9); }, need: l => Math.ceil(C.levelCurve * (l - 1) ** 2 - 1e-9), laser: false, locked: g => !S.dev && (S.level < (C.guns[g].level || 1) || (!!C.guns[g].only && !S.laser)),
@@ -82,8 +90,8 @@ export function makeShop({ store, say, audio, onChange }) {
     kill() { const was = S.level; S.streak++; bank.kills++; if (S.level > was) { const g = Object.values(C.guns).find(q => q.level > was && q.level <= S.level); S.cheers.push(`Level ${S.level}!` + (g ? ` You unlocked the ${g.name}!` : '')); audio.levelUp(!!g); } bank.money += M.perKill; if (S.streak % M.streak === 0) S.earn(M.streakBonus, `${S.streak} in a row!`); if (bank.kills % M.milestone === 0) S.earn(M.milestoneBonus, `${num(bank.kills)} knockouts!`); keep(); },
     trying(t) { return S.page === 'shop' && S.tab === t && S.sel ? S.sel : bank[t]; },
     buy(t, k) { const it = item(t, k); if (!it || owns(t, k) || bank.money < it[2]) return false; bank.money -= it[2]; bank.own.push(t + ':' + k); bank[t] = k; keep(); audio.coin(3); onChange(); return true; },
-    wear(t, k) { if (k && !owns(t, k)) return; bank[t] = k; keep(); if (S.dev) store.set('devwear', { wrap: bank.wrap, skin: bank.skin, trail: bank.trail }); onChange(); },
-    pic(t, k) { return S.pics[t + k] ||= k === null ? plainPic(t, S.gun) : t === 'skin' ? apePic(k) : t === 'trail' ? trailPic(item(t, k)[3]) : patCanvas(k); }, pics: {},
+    wear(t, k) { if (k && !owns(t, k)) return; bank[t] = k; keep(); if (S.dev) store.set('devwear', { outfit: bank.outfit, wrap: bank.wrap, skin: bank.skin, trail: bank.trail }); onChange(); },
+    pic(t, k) { return S.pics[t + k] ||= k === null ? plainPic(t, S.gun) : t === 'skin' ? apePic(k) : t === 'outfit' ? (c => { outfitPic(c.getContext('2d'), k); return c; })(apePic(furOf(k))) : t === 'trail' ? trailPic(item(t, k)[3]) : patCanvas(k); }, pics: {},
     // the two menu pages, as a list of buttons
     menu(page, go, extra) {
       S.page = page; const t = S.tab, tabs = { tabs: TABS.map(([k, n]) => ({ t: n, on: k === t, f: () => { S.tab = k; S.sel = null; onChange(); } })) }, back = { t: S.stand ? 'Back to the battle' : 'Back', f: () => go('') }, have = S.dev ? 'You made this game, so you own everything!' : `You have ${num(bank.money)} Monk Money.`;
@@ -98,7 +106,7 @@ export function makeShop({ store, say, audio, onChange }) {
 
 // ---------- shop stands and coins out on the map ----------
 function coinTex() { const c = canvas(128), g = c.getContext('2d'); g.fillStyle = '#e0a020'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#ffcf4a'; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); g.strokeStyle = '#b87a12'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#96600c'; g.font = '900 76px Saira, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 64, 69); return toTex(c, true, false); }
-export const STANDS = [[8.5, 50, 0], [6.6, -163, -.75], [-9.5, -229, .9], [146, 24, 0], [-104, -125, 0]]; // x, z, turn: one on the beach near the boat, one by the fountain in town
+export const STANDS = [[8.5, 50, 0], [6.6, -163, -.75], [-9.5, -229, .9], [146, 24, 0], [-104, -125, 0], [...SPOT.shop]]; // x, z, turn: one on the beach near the boat, one by the fountain in town
 export function buildStands(scene, T, env) {
   const m = (map, k = 1) => new THREE.MeshLambertMaterial({ map, color: new THREE.Color(k, k, k), vertexColors: true, side: THREE.DoubleSide }), mats = { wood: m(T.wood, 3), cloth: m(T.cloth, 1.7), paint: m(T.paint) }, box = (x, y, z, px, py, pz) => new THREE.BoxGeometry(x, y, z).translate(px, py, pz), gold = new THREE.MeshStandardMaterial({ map: coinTex(), envMap: env, metalness: .55, roughness: .35, emissive: 0x6a4200, emissiveIntensity: .5 }), coinG = new THREE.CylinderGeometry(.17, .17, .035, 26).rotateX(Math.PI / 2).rotateZ(Math.PI / 2);
   const sg = canvas(1024, 200), g = sg.getContext('2d'); g.fillStyle = '#2b2f20'; g.fillRect(0, 0, 1024, 200); g.strokeStyle = '#e9b44c'; g.lineWidth = 12; g.strokeRect(12, 12, 1000, 176); g.fillStyle = '#ffd36a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '104px "Saira Stencil One", Impact, sans-serif'; const write = () => { g.fillStyle = '#2b2f20'; g.fillRect(24, 24, 976, 152); g.fillStyle = '#ffd36a'; g.fillText('MONK MONEY SHOP', 512, 106, 930); sign.needsUpdate = true; }, sign = toTex(sg, true, false); write(); document.fonts?.ready.then(write);

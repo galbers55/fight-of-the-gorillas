@@ -30,3 +30,7 @@ Spawned vehicles open only for the makers and for a device where the laser code 
 The outer lands (js/lands.js says where, js/wilds.js builds them): harbor, fishing village, airfield, jungle and two hills around the old map. Computer soldiers go where the players go.
 Blood (js/fx.js, js/soldiers.js): splashes on the ground, walls and objects fade in "spotSeconds"; hit apes carry up to four bullet marks until they are back in the battle. Settings > Blood turns all of it off.
 In a room the friend sees your real skin, armor, gun, gun wrap and bullet trail (worn in js/net.js, dress in js/main.js).
+Lobby (js/lobby.js, js/places.js): the hall where you start and pick a map from the wall. It stands far away from the battle map in the same world.
+Christmas outfits (js/outfits.js): hats, coats and prices are in OUTFIT and in ITEMS in js/shop.js.
+Computer soldiers' aim and damage: enemyAim, enemyWild, enemyLearn, enemyLead, enemyDamage and enemyHeadshot in js/config.js.
+Moving with your arms: only the hands and the chest touch the floor (player.low in js/main.js).

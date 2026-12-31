@@ -4,6 +4,7 @@ import { mergeGeometries, mergeVertices } from '../lib/BufferGeometryUtils.js';
 import { clamp, lerp, smooth, bump, rng, noise, fbm, toTex } from './util.js';
 import { townH, roadAt, nearHole, inTownArea, inBase, buildTown } from './town.js';
 import { buildBase } from './base.js';
+import { placeAt } from './places.js';
 import { wildH, wildRoad, RUNWAY, EDGE } from './lands.js';
 import { buildWilds } from './wilds.js';
 
@@ -31,7 +32,7 @@ export function nearTrench(x, z) {
   let m = 99, r = null; for (const s of segs) { const dx = s[2] - s[0], dz = s[3] - s[1], L = Math.hypot(dx, dz), t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (L * L), 0, 1), cx = s[0] + dx * t, cz = s[1] + dz * t, d = Math.hypot(x - cx, z - cz); if (d < m) { m = d; r = { d, cx, cz, ux: dx / L, uz: dz / L }; } } return r;
 }
 export function groundH(x, z) {
-  let h;
+  if (x > 400) return placeAt(x).h(x, z); let h;
   if (z > SHORE) { h = -(z - SHORE) * .05 - Math.max(0, z - 84) * .1; const bar = Math.max(bump(x, -30, 9), bump(x, 32, 9)); h -= 1.45 * bump(z, 70, 7) * (1 - bar * .9); h = Math.max(h, -7); }
   else if (z > -30) h = 2.6 * Math.pow((SHORE - z) / 90, 1.1);
   else h = 2.6 + .5 * smooth(-30, -36, z);
@@ -69,7 +70,7 @@ export function pushOut(pos, feet, rad, height = 1.6, boards = false) {
     if (d > 1e-5) { ox = qx + nx / d * rad; oz = qz + nz / d * rad; } else if (s.hx - Math.abs(lx) < s.hz - Math.abs(lz)) ox = Math.sign(lx || 1) * (s.hx + rad); else oz = Math.sign(lz || 1) * (s.hz + rad);
     pos.x = s.x + ox * s.c + oz * s.s; pos.z = s.z - ox * s.s + oz * s.c;
   }
-  pos.x = clamp(pos.x, -HALF_W + 4, HALF_W - 4); pos.z = clamp(pos.z, -306, 112);
+  const P = placeAt(pos.x); pos.x = clamp(pos.x, P.x0 + 4, P.x1 - 4); pos.z = clamp(pos.z, P.z0, P.z1);
 }
 // Height you stand on, including low things you can step onto.
 export function floorH(x, z, feet) {

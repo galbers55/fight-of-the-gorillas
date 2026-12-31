@@ -1,5 +1,6 @@
 // Tanks, helicopters and jets that you can climb into: how they look, move, steer and shoot.
 import * as THREE from 'three';
+import { placeAt } from './places.js';
 import { clamp, lerp, smooth, canvas, toTex } from './util.js';
 import { CONFIG as C } from './config.js';
 import { groundH, floorH, pushOut, hitStep, moveSolid, dropSolid, SUN } from './world.js';
@@ -94,6 +95,7 @@ export function buildVehicles(scene, { Batch, box, xform, addSolid, mats, loft, 
     for (const k of ['shell', 'inner', 'turret', 'gun', 'mount', 'rotor', 'tail']) if (o[k]) v[k] = at(o[k], g); g.traverse(m => { if (m.name === 'sign') m.visible = false; }); g.visible = v.shell.visible = true; v.inner.visible = false; v.shade = o.shade.clone(); v.shade.material = o.shade.material.clone(); scene.add(g, v.shade); v.solids = v.hard.map(h => addSolid(x, 0, z, h[3], h[4], h[5], yaw, 'metal')); goHome(v); return v; };
   return list;
 }
+const out = (x, z, ex, ez) => { const P = placeAt(x); return x < P.x0 - ex || x > P.x1 + ex || z < P.z0 - ez || z > P.z1 + ez; }, stay = p => { const P = placeAt(p.x); p.x = clamp(p.x, P.x0 + 5, P.x1 - 5); p.z = clamp(p.z, P.z0 - 34, P.z1 + 53); };
 const drives = v => v.kind === 'tank' || v.K.open; const floorOf = v => drives(v) ? groundH(v.p.x, v.p.z) : Math.max(0, standH(v.p.x, v.p.z, v.p.y + .3));
 function park(v) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); v.solids.forEach((q, i) => { const h = v.hard[i]; moveSolid(q, v.p.x + h[0] * c + h[2] * s, v.p.y + h[1], v.p.z - h[0] * s + h[2] * c, v.yaw); q.off = false; }); v.busy = false; v.vel.set(0, 0, 0); v.sp = 0; }
 function goHome(v) { v.hp = C.vehicles[v.kind].health; [v.p.x, v.p.z, v.yaw] = v.home; v.p.y = 0; v.p.y = groundH(v.p.x, v.p.z); v.pitch = v.roll = v.tp = v.ty = v.spin = v.left = 0; v.lost = 0; park(v); pose(v); }
@@ -125,7 +127,7 @@ export function makeDriving(list, ctx) {
   D.eye = out => { const v = D.ride, e = v.K.eye; if (v.turret) { v.g.updateMatrixWorld(true); return out.set(...e).applyMatrix4(v.turret.matrixWorld); } return out.set(...e).applyMatrix4(v.g.matrixWorld); };
 
   // bump into walls, trees and other vehicles: move out of them, returns true if something was hit
-  function bump(v, feet, tall) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); let hit = false; for (const [x, z] of v.K.probes) { a.set(v.p.x + x * c + z * s, 0, v.p.z - x * s + z * c); if (Math.abs(a.x) > 203 || a.z < -305 || a.z > 111) continue; b.copy(a); pushOut(b, feet, .3, tall); const ex = b.x - a.x, ez = b.z - a.z; if (Math.abs(ex) + Math.abs(ez) > 1e-4) { const L = Math.hypot(ex, ez); D.slam = Math.max(D.slam, -(v.vel.x * ex + v.vel.z * ez) / L); v.p.x += ex; v.p.z += ez; hit = true; } } return hit; }
+  function bump(v, feet, tall) { const c = Math.cos(v.yaw), s = Math.sin(v.yaw); let hit = false; for (const [x, z] of v.K.probes) { a.set(v.p.x + x * c + z * s, 0, v.p.z - x * s + z * c); if (out(a.x, a.z, -5, 1)) continue; b.copy(a); pushOut(b, feet, .3, tall); const ex = b.x - a.x, ez = b.z - a.z; if (Math.abs(ex) + Math.abs(ez) > 1e-4) { const L = Math.hypot(ex, ez); D.slam = Math.max(D.slam, -(v.vel.x * ex + v.vel.z * ez) / L); v.p.x += ex; v.p.z += ez; hit = true; } } return hit; }
 
   // how far you can look in a direction before a wall, the ground or an enemy is in the way
   const c0 = V(), c1 = V(), c2 = V(), mark = V(); function cast(from, d, max, foes) { c0.copy(from); for (let L = 0; L < max; L += 8) { c1.copy(c0).addScaledVector(d, 8); const h = hitStep(c0, c1, false), m = foes ? army.hitMine(c0, c1) : null, t = Math.min(h ? h.t : 2, m ? m.t : 2); if (t <= 1) return L + t * 8; c0.copy(c1); } return max; }
@@ -136,7 +138,7 @@ export function makeDriving(list, ctx) {
     v.sp += clamp(want - v.sp, -dt * 9, dt * 5); const ox = v.p.x, oz = v.p.z, st = v.sp * dt; v.p.x -= Math.sin(v.yaw) * st; v.p.z -= Math.cos(v.yaw) * st;
     if (bump(v, v.p.y + .5, 1.6)) v.sp *= Math.exp(-dt * 6);
     const c = Math.cos(v.yaw), s = Math.sin(v.yaw), h = (x, z) => groundH(v.p.x + x * c + z * s, v.p.z - x * s + z * c), fl = h(-hw, -hl), fr = h(hw, -hl), bl = h(-hw, hl), br = h(hw, hl), y = Math.max((fl + fr + bl + br) / 4, h(0, 0) - .35), run = Math.hypot(v.p.x - ox, v.p.z - oz);
-    if (Math.abs(v.p.x) > 202 || v.p.z > 109 || v.p.z < -303 || y < -.75 && y < v.p.y || run > 1e-4 && (y - v.p.y) / run > 1.4 && y - v.p.y > .12) { v.p.x = ox; v.p.z = oz; v.sp *= -.2; } else v.p.y = lerp(v.p.y, y, Math.min(1, dt * 12));
+    if (out(v.p.x, v.p.z, -6, -3) || y < -.75 && y < v.p.y || run > 1e-4 && (y - v.p.y) / run > 1.4 && y - v.p.y > .12) { v.p.x = ox; v.p.z = oz; v.sp *= -.2; } else v.p.y = lerp(v.p.y, y, Math.min(1, dt * 12));
     const e = Math.min(1, dt * 7); v.pitch += (Math.atan2((fl + fr - bl - br) / 2, 2 * hl) - v.pitch) * e; v.roll += (Math.atan2((fr + br - fl - bl) / 2, 2 * hw) - v.roll) * e;
     c2.copy(mark).sub((v.gun || v.mount || v.g).getWorldPosition(q)); const far = Math.hypot(c2.x, c2.z), gy = far > 4 ? Math.atan2(-c2.x, -c2.z) : inp.yaw, gp = far > 4 ? Math.atan2(c2.y, far) : inp.pitch; // point the gun at the spot you look at
     v.ty = chase(v.ty, gy - v.yaw, dt * T.turret); v.tp += clamp(clamp(gp - v.pitch * Math.cos(v.ty) + v.roll * Math.sin(v.ty), -.3, .5) - v.tp, -dt, dt); v.vel.set(-s * v.sp, 0, -c * v.sp);
@@ -158,7 +160,7 @@ export function makeDriving(list, ctx) {
     const limit = C.vehicles.crash[v.kind], flat = Math.hypot(vx, vz); if (flat < limit && up0 < 4) vy = Math.max(vy, -1.2 - up0 * .8); // coming straight down: the landing is soft
     D.slam = 0; v.vel.x = vx; v.vel.z = vz; v.vel.y = lerp(v.vel.y, vy, Math.min(1, dt * 3.5)); const n = Math.max(1, Math.ceil(v.vel.length() * dt / .6)); let hit = false;
     for (let i = 0; i < n; i++) { v.p.addScaledVector(v.vel, dt / n); if (bump(v, v.p.y + .1, 2.8)) hit = true; } if (hit) { v.sp *= Math.exp(-dt * 7); v.slip = (v.slip || 0) * Math.exp(-dt * 7); }
-    v.p.x = clamp(v.p.x, -203, 203); v.p.z = clamp(v.p.z, -340, 165); let fl = floorOf(v); const c = Math.cos(v.yaw), s = Math.sin(v.yaw); if (v.sp > 6) fl = Math.max(fl, groundH(v.p.x - s * 6, v.p.z - c * 6) + .5); if (v.p.y < fl) { if (flat > limit && (v.vel.y < -2.5 || fl - v.p.y > 1)) D.slam = 99; v.p.y = fl; if (v.vel.y < 0) v.vel.y = 0; } v.p.y = Math.min(v.p.y, T.top);
+    stay(v.p); let fl = floorOf(v); const c = Math.cos(v.yaw), s = Math.sin(v.yaw); if (v.sp > 6) fl = Math.max(fl, groundH(v.p.x - s * 6, v.p.z - c * 6) + .5); if (v.p.y < fl) { if (flat > limit && (v.vel.y < -2.5 || fl - v.p.y > 1)) D.slam = 99; v.p.y = fl; if (v.vel.y < 0) v.vel.y = 0; } v.p.y = Math.min(v.p.y, T.top);
     if (D.slam > limit) D.crashed = true;
     const land = v.p.y - fl < .05; if (land) pitch = roll = 0; const e = Math.min(1, dt * 3); v.pitch += (pitch - v.pitch) * e; v.roll += (roll - v.roll) * e; v.level = v.spin * (.45 + .55 * Math.min(1, v.vel.length() / T.speed));
     const g = v.p.y - fl; if (g < 7 && Math.random() < dt * 22 * v.spin) { const r = Math.random() * 6.28; fx.puff(v.p.x + Math.cos(r) * 2, fl + .2, v.p.z + Math.sin(r) * 2, Math.cos(r) * 5, .6, Math.sin(r) * 5, .4, 1.8, .8, .55, .5, .4, .35); }
@@ -187,7 +189,7 @@ export function makeDriving(list, ctx) {
   D.idle = (dt, head, live) => { for (const v of list) { const mine = v === D.ride, d = Math.hypot(v.p.x - head.x, v.p.z - head.z); v.g.visible = mine || d < 130 || head.y > 32 && d < 230; v.shade.visible = v.g.visible;
       if (v.dead) { v.g.visible = v.shade.visible = false; continue; } if (v.wreck > 0) { v.g.visible = v.shade.visible = false; if (live) { v.wreck -= dt; if (v.wreck > 4 && Math.random() < dt * 14) fx.puff(v.p.x + (Math.random() - .5) * 2, v.p.y + .4, v.p.z + (Math.random() - .5) * 2, 0, 2.2, 0, 1, 3.6, 2.4, .13, .12, .11, .6); if (v.wreck <= 0) { v.wreck = 0; if (v.extra) v.dead = true; else goHome(v); } } continue; }
       const hurt = v.hp / C.vehicles[v.kind].health; if (hurt < .5 && live && Math.random() < dt * (hurt < .25 ? 22 : 9)) { fx.puff(v.p.x + (Math.random() - .5), v.p.y + 1.2, v.p.z + (Math.random() - .5), 0, 2, 0, .5, 2, 1.8, .16, .15, .14, .5); if (hurt < .25) fx.puff(v.p.x + (Math.random() - .5), v.p.y + 1, v.p.z + (Math.random() - .5), 0, 1.6, 0, .4, .9, .5, 3, 1.4, .4, .9); } // it smokes when it is badly hit, and then it burns
-      if (v.far) { v.lost = 0; if (live) follow(v, dt); } else if (live && !mine) { v.goal = null; if (v.busy) { const f = floorOf(v); v.vel.y = Math.max(-16, v.vel.y - 11 * dt); v.vel.x *= Math.exp(-dt); v.vel.z *= Math.exp(-dt); v.p.addScaledVector(v.vel, dt); bump(v, v.p.y + .1, 2.8); v.p.x = clamp(v.p.x, -203, 203); v.p.z = clamp(v.p.z, -340, 165); v.pitch *= Math.exp(-dt * 2); v.roll *= Math.exp(-dt * 2); const f2 = floorOf(v); if (v.p.y <= Math.max(f, f2)) { v.p.y = f2; v.pitch = v.roll = v.nose = 0; if (v.vel.y < -4) { audio.boom(v.p, .3); for (let i = 0; i < 8; i++) { const r = i * .8; fx.puff(v.p.x, v.p.y + .3, v.p.z, Math.cos(r) * 5, 1, Math.sin(r) * 5, .6, 2.6, 1.2, .5, .45, .36, .5); } } park(v); } pose(v); }
+      if (v.far) { v.lost = 0; if (live) follow(v, dt); } else if (live && !mine) { v.goal = null; if (v.busy) { const f = floorOf(v); v.vel.y = Math.max(-16, v.vel.y - 11 * dt); v.vel.x *= Math.exp(-dt); v.vel.z *= Math.exp(-dt); v.p.addScaledVector(v.vel, dt); bump(v, v.p.y + .1, 2.8); stay(v.p); v.pitch *= Math.exp(-dt * 2); v.roll *= Math.exp(-dt * 2); const f2 = floorOf(v); if (v.p.y <= Math.max(f, f2)) { v.p.y = f2; v.pitch = v.roll = v.nose = 0; if (v.vel.y < -4) { audio.boom(v.p, .3); for (let i = 0; i < 8; i++) { const r = i * .8; fx.puff(v.p.x, v.p.y + .3, v.p.z, Math.cos(r) * 5, 1, Math.sin(r) * 5, .6, 2.6, 1.2, .5, .45, .36, .5); } } park(v); } pose(v); }
         v.spin = Math.max(0, v.spin - dt * .25); if (Math.hypot(v.p.x - v.home[0], v.p.z - v.home[1]) > 6 && d > 60) { v.lost = (v.lost || 0) + dt; if (v.lost > C.vehicles.homeAfter && !v.extra && !ctx.game.net?.on) goHome(v); } else v.lost = 0; }
       if (v.rotor && v.g.visible && live) { v.rotor.rotation.y += dt * (.8 + v.spin * 24); v.tail.rotation.x += dt * (1 + v.spin * 30); } } };
   return D;
