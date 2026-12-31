@@ -16,7 +16,7 @@ export function wildH(x, z, h) {
 }
 
 // Where soldiers fight in each land. at: is this spot in the land? n = crossroads, l = which ones are joined, posts: x, z, nearest crossroads.
-// gate: where each team comes in [x, z, first crossroads]: 0 = Gorillas, 1 = Orangutans.
+// gate: where each team comes in [x, z, first crossroads]: 0 = Gorillas, 1 = Capuchins.
 const hill = s => ({ name: s > 0 ? 'the east hill' : 'the west hill', at: (x, z) => x * s > 84 && z > -108 && z <= -4, n: [[108, -18], [108, -48], [136, -34], [136, -70], [108, -84], [168, -52]].map(([x, z]) => [x * s, z]), l: [[1, 2], [0, 2, 4], [0, 1, 3, 5], [2, 4, 5], [1, 3], [2, 3]],
   posts: [[100, -44, 1], [118, -52, 1], [129, -40, 2], [146, -36, 2], [128, -74, 3], [145, -76, 3], [100, -88, 4], [117, -90, 4], [160, -58, 5], [177, -50, 5]].map(([x, z, k]) => [x * s, z, k]), gate: [[104 * s, 4, 0], [122 * s, -104, 4]] });
 export const LANDS = [

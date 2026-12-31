@@ -1,4 +1,4 @@
-// The Orangutan base behind the wrecked town: big walls with walkways, a flag, a big house, and parked trucks, tanks, helicopters and jets.
+// The Capuchin base behind the wrecked town: big walls with walkways, a flag, a big house, and parked trucks, tanks, helicopters and jets.
 import * as THREE from 'three';
 import { canvas, toTex } from './util.js';
 import { BASE } from './town.js';
@@ -6,14 +6,15 @@ import { buildVehicles } from './vehicles.js';
 
 const S = Math.PI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
-// our own orangutan face, for the flag and the gate: orange fur, big round cheek pads and a beard
-export function orangFace(g, x, y, s) {
-  const el = (a, b, c, d, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(x + a * s, y + b * s, c * s, d * s, 0, 0, 7); g.fill(); }, FUR = '#c8601c', DEEP = '#a3480f', SKIN = '#5b3d33', LIGHT = '#c99a78';
-  el(0, 0, 104, 104, '#f2ead6'); el(0, -14, 70, 72, FUR); el(0, 46, 44, 46, FUR); // head and beard
-  g.strokeStyle = DEEP; g.lineCap = 'round'; g.lineWidth = 6 * s; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(x + i * 9 * s, y - 62 * s); g.lineTo(x + i * 13 * s, y - (92 - Math.abs(i) * 5) * s); g.stroke(); g.beginPath(); g.moveTo(x + i * 7 * s, y + 66 * s); g.lineTo(x + i * 8 * s, y + (91 - Math.abs(i) * 5) * s); g.stroke(); }
-  for (const q of [-1, 1]) el(q * 47, 2, 29, 45, SKIN); el(0, -8, 42, 46, SKIN); el(0, -26, 36, 16, '#6d4a3d'); el(0, 32, 35, 28, LIGHT);
-  for (const q of [-1, 1]) { el(q * 17, -10, 10, 9, '#fff'); el(q * 15, -9, 5.5, 6, '#17130f'); el(q * 6, 17, 4, 3.5, SKIN); g.strokeStyle = '#2b1a14'; g.lineWidth = 7 * s; g.beginPath(); g.moveTo(x + q * 31 * s, y - 27 * s); g.lineTo(x + q * 8 * s, y - 19 * s); g.stroke(); }
-  g.strokeStyle = SKIN; g.lineWidth = 5 * s; g.beginPath(); g.arc(x, y + 27 * s, 18 * s, .35, S - .35); g.stroke();
+// our own capuchin monkey face, for the flag and the gate, drawn after the real animal: brown fur, a dark cap and a cream face
+export function capuFace(g, x, y, s) {
+  const el = (a, b, c, d, f, r = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x + a * s, y + b * s, c * s, d * s, r, 0, 7); g.fill(); }, FUR = '#5a3a22', CAP = '#24170f', CREAM = '#ecd6a8', SKIN = '#c08d72', DARK = '#1b120d';
+  el(0, 0, 104, 104, '#f2ead6'); for (const q of [-1, 1]) { el(q * 62, -2, 17, 21, FUR); el(q * 62, -1, 10, 13, SKIN); } el(0, 2, 63, 72, FUR); // ears and head
+  for (const q of [-1, 1]) { el(q * 27, 2, 27, 42, CREAM); el(q * 20, -20, 25, 21, CREAM, q * .4); } el(0, 34, 41, 32, CREAM); // cream mask
+  g.fillStyle = CAP; g.beginPath(); g.moveTo(x - 57 * s, y - 24 * s); g.quadraticCurveTo(x - 44 * s, y - 80 * s, x, y - 80 * s); g.quadraticCurveTo(x + 44 * s, y - 80 * s, x + 57 * s, y - 24 * s); g.quadraticCurveTo(x + 26 * s, y - 50 * s, x, y - 21 * s); g.quadraticCurveTo(x - 26 * s, y - 50 * s, x - 57 * s, y - 24 * s); g.fill(); // cap with a point in front
+  el(0, 8, 29, 25, SKIN); el(0, 27, 25, 19, '#d3a58a'); g.lineCap = 'round';
+  for (const q of [-1, 1]) { el(q * 15, 0, 9.5, 10, '#6b3f1d'); el(q * 15, 0, 5.5, 6.5, DARK); el(q * 13, -3, 2.2, 2.4, '#fff'); el(q * 5.5, 19, 3.4, 3, DARK); g.strokeStyle = DARK; g.lineWidth = 5 * s; g.beginPath(); g.moveTo(x + q * 28 * s, y - 14 * s); g.lineTo(x + q * 8 * s, y - 9 * s); g.stroke(); }
+  g.lineWidth = 4 * s; g.beginPath(); g.moveTo(x - 14 * s, y + 34 * s); g.quadraticCurveTo(x, y + 39 * s, x + 14 * s, y + 34 * s); g.stroke();
 }
 
 export function buildBase(scene, K) {
@@ -40,12 +41,12 @@ export function buildBase(scene, K) {
   // ---------- the gate ----------
   for (const q of [-1, 1]) { block('concrete', 3, 8, 3, q * (GATE + 1.5), 4, F, L3(1.12, 1.04, .88)); block('concrete', 3.5, .5, 3.5, q * (GATE + 1.5), 8.2, F, L3(1, .93, .8)); B.add('paint', new THREE.ConeGeometry(2.7, 1.7, 4).rotateY(S / 4), xform(q * (GATE + 1.5), Y + 9.3, F), .3, 0x5f7046); B.add('rust', box(.18, 3.2, 4.6), xform(q * (GATE + .1), Y + 1.6, F - 4, 0, q * .12), .5, 0x9c9a90); addSolid(q * (GATE + .1), Y + 1.6, F - 4, .1, 1.6, 2.3, q * .12, 'metal'); }
   block('concrete', GATE * 2, 2.5, T, 0, 5.6, F, CON);
-  { const c = canvas(1024, 256), g = c.getContext('2d'), t = toTex(c, true, false), draw = () => { g.fillStyle = '#5a1a15'; g.fillRect(0, 0, 1024, 256); g.strokeStyle = '#e9b44c'; g.lineWidth = 12; g.strokeRect(12, 12, 1000, 232); orangFace(g, 130, 128, .96); orangFace(g, 894, 128, .96); g.fillStyle = '#ffd36a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '118px "Saira Stencil One", Impact, sans-serif'; g.fillText('ORANGUTAN', 512, 78, 520); g.fillText('BASE', 512, 188, 500); t.needsUpdate = true; }; draw(); document.fonts?.ready.then(draw);
+  { const c = canvas(1024, 256), g = c.getContext('2d'), t = toTex(c, true, false), draw = () => { g.fillStyle = '#5a1a15'; g.fillRect(0, 0, 1024, 256); g.strokeStyle = '#e9b44c'; g.lineWidth = 12; g.strokeRect(12, 12, 1000, 232); capuFace(g, 130, 128, .96); capuFace(g, 894, 128, .96); g.fillStyle = '#ffd36a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '118px "Saira Stencil One", Impact, sans-serif'; g.fillText('CAPUCHIN', 512, 78, 520); g.fillText('BASE', 512, 188, 500); t.needsUpdate = true; }; draw(); document.fonts?.ready.then(draw);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.15), new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .35 })); m.position.set(0, Y + 5.65, F + T / 2 + .03); G.add(m); }
 
   // ---------- the flag: it climbs the pole when you come in ----------
   const FZ = BASE.flagZ, top = 19; for (let i = 0; i < 3; i++) block('concrete', 4.4 - i * 1.2, .35, 4.4 - i * 1.2, 0, .17 + i * .35, FZ, 0xd0c9b6); B.add('concrete', cyl(.09, .16, 21, 12), xform(0, Y + 10.5, FZ), .4, 0xe6e6e0).add('paint', new THREE.SphereGeometry(.28, 14, 10), xform(0, Y + 21.1, FZ), .5, 0xffc83c); addSolid(0, Y + 10.5, FZ, .13, 10.5, .13, 0, 'metal');
-  const fc = canvas(768, 480), fg = fc.getContext('2d'); fg.fillStyle = '#a3241c'; fg.fillRect(0, 0, 768, 480); fg.fillStyle = '#e9b44c'; fg.fillRect(0, 26, 768, 26); fg.fillRect(0, 428, 768, 26); orangFace(fg, 384, 240, 1.62);
+  const fc = canvas(768, 480), fg = fc.getContext('2d'); fg.fillStyle = '#a3241c'; fg.fillRect(0, 0, 768, 480); fg.fillStyle = '#e9b44c'; fg.fillRect(0, 26, 768, 26); fg.fillRect(0, 428, 768, 26); capuFace(fg, 384, 240, 1.62);
   const time = { value: 0 }, fm = new THREE.MeshLambertMaterial({ map: toTex(fc, true, false), side: THREE.DoubleSide, emissive: 0x3a2016 }); fm.onBeforeCompile = s => { s.uniforms.fT = time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float fT;').replace('#include <beginnormal_vertex>', 'float fk=uv.x*.62;vec3 objectNormal=normalize(vec3(-cos(position.x*1.5-fT*4.2)*fk*1.1,.12,1.));').replace('#include <begin_vertex>', 'vec3 transformed=position;transformed.z+=sin(position.x*1.5-fT*4.2)*fk+sin(position.x*.7+position.y*1.3-fT*2.6)*fk*.4;transformed.y-=uv.x*uv.x*.5;'); };
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.4, 24, 8).translate(3.6, 0, 0), fm); flag.frustumCulled = false; flag.position.set(0, Y + 3.6, FZ); flag.rotation.y = -.35; G.add(flag); let up = 0;
 

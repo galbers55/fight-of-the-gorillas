@@ -23,7 +23,7 @@ export const CONFIG = {
     win: 200,             // your team wins the battle
     coin: 10, coinBack: 120,          // each coin you find, and how many seconds until it comes back
   },
-  // --- levels: you go up by knocking out Orangutans. Bigger = slower. .6 means level 5 = 10 knockouts, level 10 = 49, level 20 = 217, level 25 = 346 ---
+  // --- levels: you go up by knocking out Capuchins. Bigger = slower. .6 means level 5 = 10 knockouts, level 10 = 49, level 20 = 217, level 25 = 346 ---
   levelCurve: .6,
   // --- day and night: how many minutes one whole day and night takes ---
   dayMinutes: 10,
@@ -40,14 +40,14 @@ export const CONFIG = {
   sprintSpeed: 6.0,
   swimSpeed: 2.6,
   // --- computer soldiers ---
-  baseRush: 4,            // Orangutans start in their base and run this many times faster until they are near the fight
+  baseRush: 4,            // Capuchins start in their base and run this many times faster until they are near the fight
   enemyAim: 1.6,          // bigger = enemies miss you more, smaller = deadlier
   enemyWild: 1.5,         // how much wider their first shots at you go...
   enemyLearn: 2.5,        // ...and how many seconds until they have found their aim
   enemyLead: .35,         // how well they aim ahead of you when you run (0 = not at all, 1 = perfectly)
   enemyDamage: .7,        // how much of a computer soldier's bullet hurts you (1 = all of it)
   enemyHeadshot: 25,      // and what one of their headshots takes
-  // computer soldiers against each other [gorillas, orangutans]: keeps the score moving and the match close
+  // computer soldiers against each other [gorillas, capuchins]: keeps the score moving and the match close
   botVsBotDamage: [60, 15], // bigger = more hurt per hit
   vehicles: { // things you can drive. speed = metres a second, turn = how quickly it turns, rate = shots a second, blast = size of the boom, armor = how much of each hit gets through to you
     tank: { health: 1000, speed: 8,  turn: 1.1, turret: 1.7, rate: .6, damage: 100, shell: 100, blast: 5.5, armor: .2 },
@@ -66,7 +66,7 @@ export const CONFIG = {
   },
   shark: { streak: 50, seconds: 40 }, // the megalodon of Atlantis: how many in a row, how long it hunts
   nuke: { seconds: 30, again: 300, high: 310 }, // countdown, seconds until the chicken works again, how high the cloud gets (metres)
-  townAim: { base: [1.1, .6], wild: [1, .8], arena: [1.15, .62] }, // the same inside the Orangutan base: [Gorillas, Orangutans]; a new map gets its own line here
+  townAim: { base: [1.1, .6], wild: [1, .8], arena: [1.15, .62] }, // the same inside the Capuchin base: [Gorillas, Capuchins]; a new map gets its own line here
   botVsBotAim: [0.62, 1],   // smaller = straighter shooting
   botBulletSpeed: 110,    // slow enough that you can see them coming
   botGuns: { rifle: 10, smg: 5, mg: 15 },   // damage per body hit

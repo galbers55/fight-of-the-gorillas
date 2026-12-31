@@ -4,14 +4,14 @@ import { Batch, box, addSolid, groundH } from './world.js';
 import { SPOT } from './lobby.js';
 import { canvas } from './util.js';
 export const MAPS = {
-  beach: { name: 'D-Day: Omaha Beach', x: 0, z: 0, yaw: 0 }, // one big map: beach, bunker, wrecked town and the Orangutan base
+  beach: { name: 'D-Day: Omaha Beach', x: 0, z: 0, yaw: 0 }, // one big map: beach, bunker, wrecked town and the Capuchin base
   arctic: { name: 'Arctic', x: 1300, z: 98, yaw: 0, duel: 'north' }, // snow, igloos and really big mountains
   north: { name: 'Arctic, north side', x: 1296, z: -96, yaw: Math.PI, hidden: true },
   ocean: { name: 'Atlantis', x: 2100, z: 108, y: 1.9, yaw: 0, duel: 'atoll' }, // y = you start this high, on the deck of a ship
   atoll: { name: 'Atlantis, other ship', x: 2100, z: -108, y: 1.9, yaw: Math.PI, hidden: true },
   arena: { name: 'Arena', x: 760, z: 46, yaw: 0, duel: 'gate' }, // a stone Colosseum
   gate: { name: 'Arena, other gate', x: 760, z: -46, yaw: Math.PI, hidden: true },
-  hill: { name: 'The hill', x: 13.5, z: -97, yaw: Math.PI, hidden: true }, // where the Orangutan player starts when two friends fight each other
+  hill: { name: 'The hill', x: 13.5, z: -97, yaw: Math.PI, hidden: true }, // where the Capuchin player starts when two friends fight each other
   lobby: { name: 'Lobby', x: SPOT.camp[0], z: SPOT.camp[1], sx: SPOT.spawn[0], sz: SPOT.spawn[1], yaw: 0, hidden: true }, // where you start and pick a map
 }; // to add a map: a name, a start place (x, z), which way you face, a picture tex/map_<key>.jpg and its fairness in townAim (config.js)
 export function makeCamp(scene, mats) { // two board walls that hold the weapons, open at both ends

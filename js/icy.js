@@ -23,7 +23,7 @@ function grid() { G = new Float32Array(N * N); for (let j = 0; j < N; j++) for (
 export function icyH(x, z) { const g = G || grid(), a = clamp((x - CX + HALF) / STEP, 0, N - 1.001), b = clamp((z + HALF) / STEP, 0, N - 1.001), i = a | 0, j = b | 0, s = a - i, t = b - j, k = j * N + i, h0 = g[k], h1 = g[k + 1], h2 = g[k + N], h3 = g[k + N + 1]; return s + t < 1 ? h0 + (h1 - h0) * s + (h2 - h0) * t : h3 + (h2 - h3) * (1 - s) + (h1 - h3) * (1 - t); }
 export const iceAt = (u, v) => smooth(LAKE.r - 1, LAKE.r - 6, Math.hypot(u - LAKE.x, v - LAKE.z) + (noise(u * .05, v * .05 + 7) - .5) * 9);
 
-// 3 x 3 crossroads in every area, with two hiding spots next to each. Orangutans hide there, Gorillas come from the south.
+// 3 x 3 crossroads in every area, with two hiding spots next to each. Capuchins hide there, Gorillas come from the south.
 const jig = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return (s - Math.floor(s) - .5) * 2; };
 export const COVER = []; // u, v, kind (0 = snow wall, 1 = ice block, 2 = igloo)
 export const ICY = AREAS.map(([name, cu, cv], q) => { const n = [], l = [], posts = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const u = cu + (i - 1) * 25 + jig(i + q * 9, j) * 5, v = cv + (1 - j) * 24 + jig(j + 5, i + q * 7) * 5, k = j * 3 + i; n.push([CX + u, v]); l.push([i && k - 1, i < 2 && k + 1, j && k - 3, j < 2 && k + 3].filter(w => w !== false && w !== 0 || (w === 0 && ((i === 1 && j === 0) || (i === 0 && j === 1)))));

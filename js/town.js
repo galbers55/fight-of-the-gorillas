@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, smooth, rng, noise, fbm } from './util.js';
 
 export const TOWN = { x0: -56, x1: 56, z0: -108, z1: -202, y: 22 };
-export const BASE = { y: 22, hw: 50, z0: -214, z1: -298, flagZ: -246, houseZ: -284 }; // the Orangutan base behind the town
+export const BASE = { y: 22, hw: 50, z0: -214, z1: -298, flagZ: -246, houseZ: -284 }; // the Capuchin base behind the town
 export const inBase = (x, z, pad = 0) => z < BASE.z0 + pad && z > BASE.z1 - pad && Math.abs(x) < BASE.hw + pad;
 export const inTownArea = (x, z) => z < TOWN.z0 && z > TOWN.z1 && x > TOWN.x0 && x < TOWN.x1;
 // roads: [x1, z1, x2, z2, half width]
