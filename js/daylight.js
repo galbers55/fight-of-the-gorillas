@@ -4,14 +4,14 @@ import * as THREE from 'three';
 import { lerp } from './util.js';
 
 //            when, sun color, sun, sky light, ground light, how much, haze, sky tint, stars, shine on guns
-const LOOK = [[0,   0xffd9a8, 3.5,  0xbccbdc, 0x8a765a, 2.15, 0xa7aba8, 0xffffff, 0, 1],
-  [.40, 0xffd9a8, 3.5,  0xbccbdc, 0x8a765a, 2.15, 0xa7aba8, 0xffffff, 0, 1],
-  [.50, 0xff9a4e, 2.9,  0xb9a8b4, 0x7a5a44, 1.55, 0xb08a70, 0xffb98c, 0, .75],
+const LOOK = [[0,   0xffe0b8, 4.3,  0xb4c6dc, 0x857460, 1.75, 0xa7aba8, 0xffffff, 0, 1],
+  [.40, 0xffe0b8, 4.3,  0xb4c6dc, 0x857460, 1.75, 0xa7aba8, 0xffffff, 0, 1],
+  [.50, 0xff9a4e, 3.3,  0xb9a8b4, 0x7a5a44, 1.2, 0xb08a70, 0xffb98c, 0, .75],
   [.56, 0xe0644a, 1.1,  0x7f7f9c, 0x4a3c3c, 1.05, 0x5a4c55, 0x8a5a62, .25, .4],
   [.62, 0x9dbcf0, 1.15, 0x7f9ccc, 0x4a5164, 1.75, 0x141b27, 0x1b2740, 1, .22],
   [.86, 0x9dbcf0, 1.15, 0x7f9ccc, 0x4a5164, 1.75, 0x141b27, 0x1b2740, 1, .22],
   [.92, 0xe89a7c, 1.2,  0x8a90a8, 0x51464a, 1.2, 0x7a6f78, 0x9c7f88, .2, .45],
-  [1,   0xffd9a8, 3.5,  0xbccbdc, 0x8a765a, 2.15, 0xa7aba8, 0xffffff, 0, 1]].map(l => l.map((v, i) => [1, 3, 4, 6, 7].includes(i) ? new THREE.Color(v) : v));
+  [1,   0xffe0b8, 4.3,  0xb4c6dc, 0x857460, 1.75, 0xa7aba8, 0xffffff, 0, 1]].map(l => l.map((v, i) => [1, 3, 4, 6, 7].includes(i) ? new THREE.Color(v) : v));
 
 export function makeDaylight(scene, W, fx, shiny) {
   const { sun, hemi, haze, sky, sea, ships } = W.day, c = new THREE.Color(), white = new THREE.Color(1, 1, 1), ship = ships.color.clone(), base = shiny.map(m => m.envMapIntensity); let last = -1;

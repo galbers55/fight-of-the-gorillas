@@ -37,3 +37,5 @@ Moving with your arms: only the hands and the chest touch the floor (player.low 
 World War 1 and 2 guns and the M16 (js/oldguns.js): shapes there, numbers in js/config.js, wall pages in SETS.
 RC car and drone (js/gadgets.js): speed, battery and boom are under rc and drone in js/config.js.
 Lightning wrap and the makers-only giant face: js/shop.js (storm, face) and js/outfits.js.
+Real-life look (js/look.js): colors, haze, camera exposure, grass and stones near you. Film grain and dark edges are in the lens shader in js/main.js, switch: Settings > Body camera look.
+Open wounds on fallen apes: js/soldiers.js (leaveBody). Settings > Blood turns them off.
