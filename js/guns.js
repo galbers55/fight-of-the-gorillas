@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Batch, box, xform, loft, ring } from './world.js';
 import { canvas, toTex } from './util.js';
+import { hand as apeHand } from './sculpt.js';
 export const cyl = (r0, r1, len, z, y = 0, n = 18, x = 0) => new THREE.CylinderGeometry(r1, r0, len, n).rotateX(-Math.PI / 2).translate(x, y, z);
 export const slab = (pts, w, bevel = .006) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(s, { depth: w - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, steps: 1 }); return g.translate(0, 0, -(w - bevel * 2) / 2).rotateY(Math.PI / 2); }; // pts are [forward, up]
 export function gunMats(T, env) {
@@ -45,9 +46,10 @@ export function makeRifle(mats, big = false) { // big = the bolt-action sniper: 
   return finish(g, { mag, bolt, muzzle: new THREE.Vector3(0, y + .014, big ? -.95 : -.715), fore: new THREE.Vector3(0, y - .03, -.30), eject: new THREE.Vector3(.025, y + .04, -.08), sight: new THREE.Vector3(0, sy, .16), scope: { rt, cam, lens } });
 }
 export function finish(g, o) { g.userData = o; o.magHome = o.mag.position.clone(); g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = false; } }); return g; }
-function handShape(mats, left, open) {
-  const b = new Batch(), g = new THREE.Group(), c = 0x463c3c, q = left ? 1 : -1, F = 0xffffff; b.add('skin', new THREE.SphereGeometry(.056, 18, 14).scale(.62, .95, 1.12), null, 0, c); for (let i = 0; i < 2; i++) { const y = .025 - i * .051; b.add('skin', new THREE.CapsuleGeometry(.0245, .034, 6, 14), xform(q * .01, y, -.066, 1.45, 0, 0), 0, c); // two thick fingers and a thumb
-    if (open) b.add('skin', new THREE.CapsuleGeometry(.023, .036, 6, 14), xform(q * .013, y * 1.18, -.116, 1.62 - i * .1, 0, 0), 0, 0x51474a); else b.add('skin', new THREE.CapsuleGeometry(.0225, .026, 6, 14), xform(q * .034, y, -.092, 0, 0, 1.25), 0, 0x51474a); } b.add('skin', new THREE.CapsuleGeometry(.021, .036, 6, 14), open ? xform(q * .03, .066, -.03, .75, q * .3, -q * .7) : xform(q * .024, .06, -.022, 1.1, q * .5, 0), 0, c); b.add('fur', new THREE.SphereGeometry(.052, 16, 12).scale(.72, .95, 1.1).translate(-q * .012, .004, .022), null, 7, F); b.add('fur', loft([ring(.03, .042, .048, 0, 16), ring(.1, .052, .056, 0, 16), ring(.17, .058, .06, 0, 16)]), null, 5, F); b.build(g, mats); g.traverse(m => { m.frustumCulled = false; m.castShadow = false; }); return g;
+function handShape(mats, left, open) { // the same shaped hand as every ape: two long jointed fingers and a thumb, in the color of your fur
+  const b = new Batch(), g = new THREE.Group(), q = left ? 1 : -1, F = 0xffffff;
+  for (const m of apeHand([0, 0, 0], q, !open, false, .86)) b.add('fur', open ? m.rotateZ(q * Math.PI / 2) : m, null, 7, F);
+  b.add('fur', loft([ring(.022, .034, .04, 0, 16), ring(.06, .044, .05, 0, 16), ring(.11, .052, .056, 0, 16), ring(.17, .057, .06, 0, 16)]), null, 5, F); b.build(g, mats); g.traverse(m => { m.frustumCulled = false; m.castShadow = false; }); return g;
 }
 export function makeHand(mats, left) { // your own big gorilla hand: open, or closed while you squeeze the grip
   const g = new THREE.Group(), a = handShape(mats, left, false), o = handShape(mats, left, true); o.visible = false; g.add(a, o); g.userData.close = on => { a.visible = on; o.visible = !on; }; return g;

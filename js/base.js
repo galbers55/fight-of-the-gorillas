@@ -6,14 +6,12 @@ import { buildVehicles } from './vehicles.js';
 
 const S = Math.PI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
-// our own capuchin monkey face, for the flag and the gate, drawn after the real animal: brown fur, a dark cap and a cream face
+// our own capuchin monkey face, for the flag and the gate, drawn after the real animal: brown fur and a light face
 export function capuFace(g, x, y, s) {
-  const el = (a, b, c, d, f, r = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x + a * s, y + b * s, c * s, d * s, r, 0, 7); g.fill(); }, FUR = '#5a3a22', CAP = '#24170f', CREAM = '#ecd6a8', SKIN = '#c08d72', DARK = '#1b120d';
+  const el = (a, b, c, d, f, r = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x + a * s, y + b * s, c * s, d * s, r, 0, 7); g.fill(); }, FUR = '#6b4425', SKIN = '#e0b98f', LIGHT = '#f0d3ae', DARK = '#1b120d';
   el(0, 0, 104, 104, '#f2ead6'); for (const q of [-1, 1]) { el(q * 62, -2, 17, 21, FUR); el(q * 62, -1, 10, 13, SKIN); } el(0, 2, 63, 72, FUR); // ears and head
-  for (const q of [-1, 1]) { el(q * 27, 2, 27, 42, CREAM); el(q * 20, -20, 25, 21, CREAM, q * .4); } el(0, 34, 41, 32, CREAM); // cream mask
-  g.fillStyle = CAP; g.beginPath(); g.moveTo(x - 57 * s, y - 24 * s); g.quadraticCurveTo(x - 44 * s, y - 80 * s, x, y - 80 * s); g.quadraticCurveTo(x + 44 * s, y - 80 * s, x + 57 * s, y - 24 * s); g.quadraticCurveTo(x + 26 * s, y - 50 * s, x, y - 21 * s); g.quadraticCurveTo(x - 26 * s, y - 50 * s, x - 57 * s, y - 24 * s); g.fill(); // cap with a point in front
-  el(0, 8, 29, 25, SKIN); el(0, 27, 25, 19, '#d3a58a'); g.lineCap = 'round';
-  for (const q of [-1, 1]) { el(q * 15, 0, 9.5, 10, '#6b3f1d'); el(q * 15, 0, 5.5, 6.5, DARK); el(q * 13, -3, 2.2, 2.4, '#fff'); el(q * 5.5, 19, 3.4, 3, DARK); g.strokeStyle = DARK; g.lineWidth = 5 * s; g.beginPath(); g.moveTo(x + q * 28 * s, y - 14 * s); g.lineTo(x + q * 8 * s, y - 9 * s); g.stroke(); }
+  for (const q of [-1, 1]) el(q * 21, -9, 27, 34, SKIN); el(0, 24, 37, 29, SKIN); el(0, 28, 27, 20, LIGHT); g.lineCap = 'round'; // one light face, wide at the eyes
+  for (const q of [-1, 1]) { el(q * 18, -5, 9.5, 10.5, DARK); el(q * 15.5, -8.5, 2.8, 3, '#fff'); el(q * 5.5, 19, 3.4, 3, DARK); g.strokeStyle = DARK; g.lineWidth = 5 * s; g.beginPath(); g.moveTo(x + q * 32 * s, y - 23 * s); g.lineTo(x + q * 9 * s, y - 17 * s); g.stroke(); }
   g.lineWidth = 4 * s; g.beginPath(); g.moveTo(x - 14 * s, y + 34 * s); g.quadraticCurveTo(x, y + 39 * s, x + 14 * s, y + 34 * s); g.stroke();
 }
 

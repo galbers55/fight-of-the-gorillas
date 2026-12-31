@@ -1,0 +1,80 @@
+// Hand-shaped ape parts: heads with a brow, eye sockets, cheekbones and a jaw, bodies with chest muscles, arms with elbows, and jointed fingers.
+// Everything here is our own design, made by numbers. Sizes are in "ape units": the front is -z, the eyes are at height .97.
+import * as THREE from 'three';
+import { loft } from './world.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), B = (u, v, a, b) => Math.exp(-(u * u / (a * a) + v * v / (b * b)));
+const mesh = (pos, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+const HY = .96;
+
+// how far each spot of the face stands out: x, y from the middle of the face
+const FACE = [
+  (x, y) => { const a = Math.abs(x); return .034 * B(a - .042, y - .062, .05, .018) + .020 * B(x, y - .056, .03, .02) - .016 * B(a - .05, y - .012, .028, .022) + .012 * B(a - .092, y + .012, .028, .03) + .020 * B(x, y + .002, .016, .035) + .024 * B(x, y + .034, .036, .02) + .066 * B(x, y + .088, .066, .042) - .010 * B(x, y + .104, .06, .007) + .012 * B(x, y + .128, .04, .018) - .008 * B(a - .085, y + .075, .02, .03); }, // gorilla: heavy brow, deep eyes, wide nose, long jaw
+  (x, y) => { const a = Math.abs(x); return .009 * B(a - .045, y - .055, .045, .016) - .013 * B(a - .046, y - .012, .026, .022) + .010 * B(a - .085, y + .02, .03, .03) + .010 * B(x, y + .0, .012, .03) + .018 * B(x, y + .032, .018, .014) + .050 * B(x, y + .072, .052, .034) - .007 * B(x, y + .086, .05, .006) + .008 * B(x, y + .112, .034, .016); }, // capuchin: small brow, flat short face, narrow nose, small chin
+];
+// the outline of the bare face, as an angle from straight ahead, for each direction around (0 = right, up is positive)
+const EDGE = [t => { const s = Math.sin(t), c = Math.abs(Math.cos(t)); return s > 0 ? .62 + .13 * c - .10 * B(c, 0, .22, 1) * s : .66 + .34 * -s - .06 * c * -s * 2; }, t => { const s = Math.sin(t), c = Math.abs(Math.cos(t)); return s > 0 ? .60 + .20 * c - .16 * B(c, 0, .3, 1) * s : .62 + .27 * -s + .14 * c * (1 + s); }];
+// a point of the head: a = angle away from straight ahead, t = direction around
+function headPoint(team, a, t, fur) {
+  let x = Math.sin(a) * Math.cos(t), y = Math.sin(a) * Math.sin(t), z = -Math.cos(a); const back = Math.max(0, z), low = Math.max(0, -y), up = Math.max(0, y);
+  let X = x * (team ? .163 : .160) * (1 - .24 * low * low) * (1 - .06 * up * up), Y = y * (y > 0 ? team ? .166 : .176 : .168), Z = z * (z < 0 ? .150 : .172 - .02 * low);
+  if (!team) { Y += .020 * up ** 3 * (.6 + back); X *= 1 - .10 * B(y - .45, 0, .16, 1); Z += .012 * back * low; } else Y -= .004 * up ** 6;
+  if (z < 0) Z -= FACE[team](X, Y) * Math.min(1, -z * 2.2);
+  if (fur) { const k = 1 + .055 * fur; X *= k; Y = Y * k; Z = Z * (z < 0 ? 1 + .02 * fur : k); }
+  return V(X, HY + Y, Z);
+}
+const faceZ = (team, x, y) => { let a = 0, t = Math.atan2(y - HY, x), lo = 0, hi = 1.45; const want = Math.hypot(x, y - HY); for (let i = 0; i < 18; i++) { a = (lo + hi) / 2; const p = headPoint(team, a, t); if (Math.hypot(p.x, p.y - HY) < want) lo = a; else hi = a; } return headPoint(team, a, t).z; };
+export function head(team, lite) {
+  const N = lite ? 14 : 28, F = lite ? 4 : 9, H = lite ? 5 : 8, grid = (rows, f) => { const pos = [], idx = []; for (let j = 0; j <= rows; j++) for (let i = 0; i < N; i++) pos.push(...f(j / rows, i / N * Math.PI * 2)); for (let j = 0; j < rows; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + (i + 1) % N, c = a + N, d = b + N; idx.push(a, c, b, b, c, d); } return mesh(pos, idx); };
+  const face = grid(F, (k, t) => headPoint(team, .001 + EDGE[team](t) * k * 1.02, t)), fur = grid(H, (k, t) => { const e = EDGE[team](t); return headPoint(team, k === 0 ? e : e + .05 + (Math.PI - e - .052) * ((k - 1 / H) / (1 - 1 / H)) ** .9, t, k === 0 ? 0 : 1); });
+  return { face, fur, shade: (x, y) => { y -= HY; const a = Math.abs(x); return team ? 1 + .22 * B(x, y + .07, .055, .04) - .38 * B(a - .048, y - .012, .03, .026) - .1 * B(x, y - .02, .012, .03) : .82 + .5 * B(x, y + .085, .07, .042) - .42 * B(a - .048, y - .014, .034, .028) + .2 * B(a - .045, y - .068, .045, .014); } };
+}
+// a flat shape laid on the face: pts = outline [x, y] around (cx, cy), up = how far it stands off, dome = how round it is
+export function decal(team, cx, cy, pts, up, dome = 0) { const pos = [cx, cy, faceZ(team, cx, cy) - up - dome], idx = [], n = pts.length; for (const k of [.55, 1]) for (const [x, y] of pts) pos.push(cx + x * k, cy + y * k, faceZ(team, cx + x * k, cy + y * k) - up - (k < 1 ? dome * .75 : 0)); for (let i = 0; i < n; i++) { const a = 1 + i, b = 1 + (i + 1) % n; idx.push(0, b, a, a, b, a + n, b, b + n, a + n); } return mesh(pos, idx); }
+const almond = (q, w, h, tilt, n = 12) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, c = Math.cos(a), s = Math.sin(a), y = (s > 0 ? h : h * .8) * Math.abs(s) ** 1.25 * Math.sign(s); return [q * c * w, y + c * tilt]; }); // pointed at both corners
+const oval = (w, h, n = 10) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * 6.2832) * w, Math.sin(i / n * 6.2832) * h]);
+const wind = (q, p) => q > 0 ? p : p.slice().reverse();
+export function details(team, lite) { // [geometry, color] for eyes, lids, nose, nostrils and mouth
+  const L = [], ey = HY + (team ? .012 : .014), n = lite ? 6 : 12;
+  for (const q of [-1, 1]) { const ex = q * (team ? .048 : .049), w = team ? .034 : .033, h = team ? .0265 : .0185, tilt = team ? .001 : .0045;
+    L.push([decal(team, ex, ey, wind(q, almond(q, w * 1.2, h * 1.35, tilt, n)), .0015), team ? 0x8f6444 : 0x2a2627]); // dark rim
+    L.push([decal(team, ex, ey, wind(q, almond(q, w, h, tilt, n)), .0035, .006), team ? 0x2a170c : 0x4b3524]); // eyeball
+    if (!team) L.push([decal(team, ex - q * .001, ey, oval(.0175, .0175, n), .0085, .002), 0x8a4f1e]);
+    if (!lite) L.push([decal(team, ex - q * .001, ey, oval(team ? .014 : .0095, team ? .0165 : .0105, n), team ? .0085 : .0105, .0015), 0x050302], [decal(team, ex + .0045, ey + .0055, oval(.0042, .0048, 6), .0125, .001), 0xffffff]);
+    { const P = [-1, -.5, 0, .5, 1].map(k => { const x = ex + k * w * 1.12, y = ey + (h + (team ? .003 : .001)) * (1 - k * k * .9) + k * q * tilt; return V(x, y, faceZ(team, x, y) - .0055); }); L.push([snake(P, team ? [.002, .0048, .0058, .0048, .002] : [.004, .0085, .0098, .0085, .004], lite ? 3 : 5, .8), team ? 0xa87c58 : 0x4d4846]); } // the upper lid hangs over the eye
+    L.push([decal(team, q * (team ? .0075 : .0155), HY - (team ? .036 : .045), wind(q, [[-.4, -.7], [.5, -1], [1.1, -.3], [.9, .5], [.2, .9], [-.6, .3]].map(([a, b]) => [q * a * (team ? .0052 : .0092), b * (team ? .0042 : .0062)])), team ? .0065 : .0085), 0x070505]); }
+  if (!team) L.push([decal(team, 0, HY - .036, [[0, .022], [-.014, .019], [-.029, .004], [-.033, -.012], [-.02, -.021], [0, -.016], [.02, -.021], [.033, -.012], [.029, .004], [.014, .019]], .004, .005), 0x2f2b2b]); // broad heart-shaped nose
+  else L.push([decal(team, 0, HY - .028, [[0, .011], [-.009, .008], [-.015, -.004], [-.009, -.013], [0, -.010], [.009, -.013], [.015, -.004], [.009, .008]], .003, .004), 0x6d4530]);
+  { const w = team ? .034 : .05, y0 = HY - (team ? .088 : .104), P = [-1, -.6, -.2, .2, .6, 1].map(k => { const x = k * w, y = y0 + k * k * (team ? .010 : .008) - .003 * B(k, 0, .2, 1); return V(x, y, faceZ(team, x, y) - .001); }); L.push([snake(P, [.0012, .0034, .004, .004, .0034, .0012], 4, .7), 0x1a0f0f]); } // mouth
+  return L;
+}
+export function ear(q, team) { // a real ear: a rim that curls around a hollow
+  const R = team ? .031 : .026, C = [], n = 8; for (let i = 0; i <= n; i++) { const a = -1.9 + i / n * 4.0; C.push(V(q * (.168 + .014 * Math.sin(i / n * 3.14)), HY + .004 + Math.sin(a) * R * 1.2, .012 + Math.cos(a) * R * .85)); } const rim = snake(C, C.map((_, i) => .0055 + .003 * Math.sin(i / n * 3.14)), 5, 1);
+  const pos = [q * .164, HY + .002, .01], idx = []; C.forEach(p => pos.push(p.x - q * .003, p.y, p.z)); for (let i = 1; i <= n; i++) idx.push(0, i, i + 1, 0, i + 1, i); return [rim, mesh(pos, idx)];
+}
+// a tube through points that gets thicker and thinner: fingers, arms, lips. flat = how flat it is
+export function snake(P, r, n = 7, flat = 1, side = null) {
+  const rings = [], X = V(), Y = V(), T = V(); P.forEach((p, i) => { T.copy(P[Math.min(P.length - 1, i + 1)]).sub(P[Math.max(0, i - 1)]).normalize(); X.copy(side || (Math.abs(T.y) > .8 ? V(1, 0, 0) : V(0, 1, 0).cross(T))); X.addScaledVector(T, -X.dot(T)).normalize(); Y.crossVectors(T, X); const R = r[i], a0 = Array.isArray(R) ? R[0] : R, b0 = Array.isArray(R) ? R[1] : R * flat; rings.push(Array.from({ length: n }, (_, k) => { const a = k / n * 6.2832; return [p.x + X.x * Math.cos(a) * a0 + Y.x * Math.sin(a) * b0, p.y + X.y * Math.cos(a) * a0 + Y.y * Math.sin(a) * b0, p.z + X.z * Math.cos(a) * a0 + Y.z * Math.sin(a) * b0]; })); });
+  const e = P[P.length - 1], T1 = V().subVectors(e, P[P.length - 2]).normalize(), rl = r[r.length - 1], k = (Array.isArray(rl) ? Math.min(...rl) : rl) * .55; rings.push(Array.from({ length: n }, (_, i) => { const q = rings[rings.length - 1][i]; return [e.x + (q[0] - e.x) * .55 + T1.x * k, e.y + (q[1] - e.y) * .55 + T1.y * k, e.z + (q[2] - e.z) * .55 + T1.z * k]; })); rings.push(Array.from({ length: n }, () => [e.x + T1.x * k * 1.25, e.y + T1.y * k * 1.25, e.z + T1.z * k * 1.25])); return loft(rings);
+}
+
+// ---------- body ----------
+const lerpT = (T, y) => { if (y <= T[0][0]) return T[0]; for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { let k = (y - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T[i].map((v, j) => T[i - 1][j] + (v - T[i - 1][j]) * k); } return T[T.length - 1]; };
+const BODY = [[.275, .05, .05, .04], [.295, .105, .095, .085], [.33, .15, .135, .125], [.39, .183, .165, .15], [.46, .2, .178, .16], [.53, .213, .176, .168], [.6, .232, .176, .18], [.67, .248, .17, .184], [.73, .244, .15, .17], [.78, .205, .125, .15], [.82, .15, .108, .13], [.87, .105, .095, .11]]; // height, half width, front, back
+const N0 = 2.5, relief = (x, y) => { const a = Math.abs(x); return .016 * B(a - .085, y - .655, .07, .05) - .008 * B(x, y - .66, .016, .07) + .010 * B(x, y - .45, .1, .07) - .006 * B(a - .13, y - .56, .05, .02); }; // chest muscles, the line between them, the belly
+const frontZ = (x, y) => { const [, w, f] = lerpT(BODY, y); return -f * Math.max(0, 1 - Math.min(1, Math.abs(x) / w) ** N0) ** (1 / N0) - relief(x, y); };
+export function torso(lite) { const n = lite ? 12 : 22; return loft((lite ? BODY.filter((_, i) => i % 2 === 0 || i === 11) : BODY).map(([y, w, f, b]) => Array.from({ length: n }, (_, i) => { const t = i / n * 6.2832, c = Math.cos(t), s = Math.sin(t), x = Math.sign(c) * Math.abs(c) ** (2 / N0) * w; let z = Math.sign(s) * Math.abs(s) ** (2 / N0) * (s > 0 ? f : b); if (s > 0) z += relief(x, y) * Math.min(1, s * 2); else z += .012 * B(x, y - .62, .02, .16) - .010 * B(Math.abs(x) - .1, y - .68, .07, .07); return [x, y, -z]; }))); }
+// chest patch: broad over the chest, narrower at the belly, with a dip under the neck
+export function chest(lite) { const n = lite ? 12 : 22, R = lite ? 2 : 5, cy = .55, pos = [0, cy, frontZ(0, cy) - .014], idx = []; for (let j = 1; j <= R; j++) for (let i = 0; i < n; i++) { const t = i / n * 6.2832, c = Math.cos(t), s = Math.sin(t), k = j / R, h = s > 0 ? .185 : .205, w = .158 * (1 + .12 * s) * (1 - .15 * Math.max(0, -s)), sq = 1 / Math.max(Math.abs(c) ** 2.6 + Math.abs(s) ** 2.6, .01) ** (1 / 2.6), x = c * sq * w * k, y = cy + (s * sq * h - .03 * B(c, 0, .25, 1) * Math.max(0, s)) * k; pos.push(x, y, frontZ(x, y) - (j === R ? .004 : .013)); }
+  for (let i = 0; i < n; i++) idx.push(0, 1 + (i + 1) % n, 1 + i); for (let j = 0; j < R - 1; j++) for (let i = 0; i < n; i++) { const a = 1 + j * n + i, b = 1 + j * n + (i + 1) % n; idx.push(a, b, a + n, b, b + n, a + n); } return mesh(pos, idx); }
+
+// ---------- arms and hands ----------
+const along = (a, b, L) => { const A = V(...a), D = V(...b).sub(A); return [L.map(q => A.clone().addScaledVector(D, q[0]).add(V(0, 0, q[3] || 0))), L.map(q => [q[1], q[2]])]; };
+export const upper = (a, b, lite) => { const A = V(...a), sd = b[0] > 0 ? 1 : -1, [P, r] = along(a, b, lite ? [[.05, .094, .1], [.4, .078, .088], [1, .064, .062]] : [[.05, .097, .106], [.24, .09, .1], [.45, .074, .09], [.68, .066, .078], [.88, .061, .064], [1.02, .063, .06]]); return snake([A.clone().add(V(-sd * .15, .05, 0)), A.clone().add(V(-sd * .07, .038, 0)), A.clone().add(V(-sd * .012, .02, 0)), ...P], [[.05, .06], [.076, .086], [.094, .102], ...r], lite ? 6 : 10, 1, V(0, 0, 1).cross(V(0, 1, 0))); }; // round shoulder, upper arm muscle, elbow
+export const lower = (a, b, lite) => snake(...along(a, b, lite ? [[-.1, .05, .05], [.2, .076, .07], [1, .046, .038]] : [[-.12, .05, .046], [.02, .066, .062], [.18, .079, .072], [.36, .074, .068], [.58, .06, .054], [.8, .048, .04], [1.02, .047, .036]]), lite ? 6 : 10); // thick forearm, thin wrist
+// a hand with two long fingers and a thumb. s = which side the thumb is on, grip = closed around something
+export function hand(p, s, grip, lite, k = 1) { const at = (x, y, z) => V(p[0] + x * k, p[1] + y * k, p[2] + z * k), n = lite ? 4 : 7, m = lite ? 5 : 8, S = r => r.map(v => Array.isArray(v) ? v.map(q => q * k) : v * k), O = [];
+  if (grip) { O.push(snake([at(0, 0, .05), at(0, 0, .01), at(0, 0, -.04), at(0, 0, -.065)], S([[.036, .044], [.042, .056], [.038, .058], [.03, .05]]), m, 1, V(1, 0, 0)));
+    for (const q of [-1, 1]) O.push(snake([at(0, q * .029, -.045), at(s * .012, q * .031, -.088), at(s * .05, q * .03, -.1), at(s * .078, q * .028, -.078), at(s * .074, q * .027, -.05)], S([.025, .0265, .0225, .0225, .016]), n)); O.push(snake([at(s * .01, .045, .01), at(s * .036, .066, -.022), at(s * .06, .062, -.058)], S([.022, .021, .015]), n)); return O; }
+  O.push(snake([at(0, .012, .045), at(0, .01, .005), at(0, .004, -.045), at(0, 0, -.075)], S([[.04, .034], [.056, .036], [.064, .033], [.056, .027]]), m, 1, V(1, 0, 0))); // palm
+  for (const q of [-1, 1]) O.push(snake([at(q * .03, .004, -.06), at(q * .04, .012, -.105), at(q * .049, .008, -.14), at(q * .055, -.006, -.178), at(q * .058, -.014, -.2)], S([.025, .0265, .0215, .0225, .0145]), n, .86)); // finger: knuckle, bend, tip
+  O.push(snake([at(s * .04, .004, -.005), at(s * .078, .008, -.032), at(s * .1, -.002, -.066), at(s * .107, -.01, -.088)], S([.025, .024, .0195, .0125]), n, .88)); return O; }
