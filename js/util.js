@@ -36,10 +36,10 @@ export function normalFrom(size, hfn, strength) {
 const mix3 = (o, a, b, t) => { o[0] = lerp(a[0], b[0], t); o[1] = lerp(a[1], b[1], t); o[2] = lerp(a[2], b[2], t); };
 
 // Photo textures (CC0, see tex/CREDITS.txt), plus a few that are painted in code.
-const PHOTOS = ['sand', 'dirt', 'grass', 'wood', 'bark', 'walnut', 'concrete', 'rust', 'paint', 'brick', 'cloth', 'sky', 'sand_n', 'dirt_n', 'wood_n', 'bark_n', 'concrete_n', 'paint_n', 'brick_n'];
+const PHOTOS = ['sand', 'dirt', 'grass', 'wood', 'bark', 'walnut', 'concrete', 'rust', 'paint', 'brick', 'cloth', 'sky', 'sand_n', 'dirt_n', 'wood_n', 'bark_n', 'concrete_n', 'paint_n', 'brick_n', 'fieldstone', 'fieldstone_n', 'cobble', 'cobble_n', 'stain', 'pine', 'palm', 'tracks', 'ashlar', 'ashlar_n'];
 export async function loadTextures(progress) {
   const T = makeTextures(), L = new THREE.TextureLoader(); let n = 0;
-  await Promise.all(PHOTOS.map(async k => { const t = await L.loadAsync(new URL(`../tex/${k}.jpg`, import.meta.url).href); if (!k.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = k === 'sky' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = 8; T[k] = t; progress(++n / PHOTOS.length); }));
+  await Promise.all(PHOTOS.map(async k => { const t = await L.loadAsync(new URL(`../tex/${k}.${['pine', 'palm', 'tracks'].includes(k) ? 'png' : 'jpg'}`, import.meta.url).href); if (!k.endsWith('_n') && k !== 'stain') t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = k === 'sky' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = 8; T[k] = t; progress(++n / PHOTOS.length); }));
   return T;
 }
 function makeTextures() {

@@ -1,5 +1,7 @@
 // The arena map: an old stone Colosseum with sand, gates, torches, a gorilla king statue and a cheering crowd of apes.
 import * as THREE from 'three';
+import { age, groundMark } from './age.js';
+import { makeTracks } from './tracks.js';
 import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
 import { Batch, box, xform, addSolid } from './world.js';
 import { BUNKERS } from './places.js';
@@ -9,13 +11,14 @@ const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), TOP = WALL + RO
 
 export function buildArena(T, mats0, statue) {
   const G = new THREE.Group(), r = rng(404), solid = (u, y, v, hx, hy, hz, yaw = 0, mat = 'concrete') => addSolid(CX + u, y, v, hx, hy, hz, yaw, mat), lam = (map, k, n, o = {}) => new THREE.MeshLambertMaterial({ map, color: new THREE.Color(k, k, k), normalMap: n || null, vertexColors: true, side: THREE.DoubleSide, ...o }); G.position.x = CX;
-  const mats = { ...mats0, stone: lam(T.concrete, 2.7, T.concrete_n, { color: new THREE.Color(3.1, 2.75, 2.2) }), oak: lam(T.wood, 2.2, T.wood_n), iron: lam(T.paint, 1.1), flag: lam(T.cloth, 2.6), gold: new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffd98a, shininess: 60 }) }, b = new Batch(), put = (m, g, col = 0xffffff, uv = .4) => b.add(m, g, null, uv, col);
+  const mats = { ...mats0, stone: age(lam(T.ashlar, 2.7, T.ashlar_n, { color: new THREE.Color(2.5, 2.3, 1.95) }), T, { mud: .7, rain: .5, blot: .3, mudCol: [.36, .27, .16] }), oak: lam(T.wood, 2.2, T.wood_n), iron: lam(T.paint, 1.1), flag: lam(T.cloth, 2.6), gold: new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffd98a, shininess: 60 }) }, b = new Batch(), put = (m, g, col = 0xffffff, uv = .4) => b.add(m, g, null, uv, col);
   const S1 = 0xb3a283, S2 = 0x9c8b6e, S3 = 0xc7b796, used = [[0, 46, 5.5], [0, -46, 5.5], [0, 0, 11.5], ...BUNKERS.filter(q => q.x > 640 && q.x < 880).map(q => [q.x - CX, q.z, 4.5])];
-  const mesh = (pos, uv, col, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const me = new THREE.Mesh(g, m); me.receiveShadow = me.castShadow = true; G.add(me); return me; };
+  const mesh = (pos, uv, col, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); groundMark(g, () => 0); const me = new THREE.Mesh(g, m); me.receiveShadow = me.castShadow = true; G.add(me); return me; };
 
   // the sand: raked and trampled, darker at the wall
   { const P = [], U = [], C = [], n = 80, R = [0, .12, .25, .4, .55, .7, .82, .91, .97, 1.02], v = (i, j) => { const [x, z] = at(i / n * 2 * PI, R[j]), k = (.72 + noise(x * .13 + 40, z * .13 + 40) * .42) * (R[j] > .95 ? .62 : R[j] > .9 ? .85 : 1); P.push(x, 0, z); U.push(x * .22, z * .22); C.push(k * 1.02, k * .9, k * .72); }; for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < n; i++) { v(i, j); v(i, j + 1); v(i + 1, j); v(i + 1, j); v(i, j + 1); v(i + 1, j + 1); }
     const m = lam(T.sand, 1.15, T.sand_n); mesh(P, U, C, m); const o = new THREE.Mesh(new THREE.RingGeometry(80, 700, 48).rotateX(-PI / 2).translate(0, -.4, 0), new THREE.MeshLambertMaterial({ map: T.sand, color: 0xc8b48c })); o.geometry.attributes.uv.array.forEach((q, i, A) => { A[i] = q * 220; }); G.add(o); T.sand.wrapS = T.sand.wrapT = THREE.RepeatWrapping; }
+  G.add(makeTracks(T, [[0, 2.3, [-52, 0], [-34, 34], [0, 52], [34, 32], [50, -4], [32, -40], [0, -56], [-36, -38], [-51, -4]], [0, 2.3, [0, 72], [6, 52], [22, 30], [26, 0], [18, -34], [0, -72]], [1, 1.1, [-12, 70], [-16, 44], [-26, 14], [-18, -14], [-24, -48]], [1, 1.1, [12, -70], [16, -40], [38, -20], [30, 16], [12, 40], [10, 66]], [1, 1.1, [-56, 20], [-30, 22], [-6, 30], [24, 44], [40, 40]]], () => 0, 0x8a6c42, 1.5, .7));
   // the wall around the sand and the rows of seats
   { const P = [], U = [], C = [], n = 96, prof = [[1.004, 0], [1.004, WALL], [1.004 + ROW, WALL]]; for (let j = 1; j <= ROWS; j++) prof.push([1.008 + j * ROW, WALL + (j - 1) * RISE], [1.008 + j * ROW, WALL + j * RISE]); prof.push([1.6, TOP]); let run = 0;
     for (let j = 0; j < prof.length - 1; j++) { const [e0, y0] = prof[j], [e1, y1] = prof[j + 1], len = Math.hypot((e1 - e0) * 50, y1 - y0), up = y1 > y0; for (let i = 0; i < n; i++) { const a0 = i / n * 2 * PI, a1 = (i + 1) / n * 2 * PI, stair = i % 12 === 6 && j > 2, q = [[a0, e0, y0, 0], [a1, e0, y0, 0], [a0, e1, y1, 1], [a0, e1, y1, 1], [a1, e0, y0, 0], [a1, e1, y1, 1]]; for (const [a, e, y, t] of q) { const [x, z] = at(a, e); P.push(x, y, z); U.push(a * 50 * .3, (run + t * len) * .3); const k = (.8 + noise(x * .3 + 20, z * .3 + y + 20) * .4) * (up ? (t ? .95 : .62) : (t ? .74 : 1.04)) * (stair ? .78 : 1) * (j === 0 ? .8 : 1); C.push(k * .74, k * .66, k * .52); } } run += len; }
@@ -52,7 +55,7 @@ export function buildArena(T, mats0, statue) {
     im.computeBoundingSphere(); im.frustumCulled = false; G.add(im); }
   // long flags between the seats
   for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * 2 * PI, [x, z] = at(a, 1.545), y = face(a), g0 = Math.cos(a) > 0; put('oak', new THREE.CylinderGeometry(.07, .09, 8, 6).translate(x, TOP + 3.5, z), 0x7a5c3a); put('flag', box(1.7, 3.6, .04).translate(.95, 0, 0).applyMatrix4(xform(x, TOP + 5.6, z, 0, y, 0)), g0 ? 0x2f6bb0 : 0xb0432f, .5); }
-  const before = G.children.length; b.build(G, mats); const scan = G.children.slice(before); let hot = 0;
+  const before = G.children.length; b.build(G, mats, () => 0); const scan = G.children.slice(before); let hot = 0;
   const free = (u, v, w) => ell(u, v) < .86 && !used.some(q => Math.hypot(q[0] - u, q[1] - v) < q[2] + w);
   return { G, scan, cheer(k = 1) { hot = Math.min(1.4, hot + k); }, get hot() { return hot; }, tick(dt, light) { U.t.value = (U.t.value + dt) % 6283; hot = Math.max(0, hot - dt * .42); U.cheer.value += (Math.min(1, hot) - U.cheer.value) * Math.min(1, dt * 5); },
     coins: () => { const o = []; for (let i = 0; i < 600 && o.length < 16; i++) { const u = (r() - .5) * 76, v = (r() - .5) * 96; if (free(u, v, .8)) { o.push([CX + u, 0, v]); used.push([u, v, 5]); } } return o; } };

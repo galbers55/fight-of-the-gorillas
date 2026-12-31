@@ -1,6 +1,7 @@
 Photo textures are CC0 (public domain): free to use, no credit needed.
-Poly Haven (polyhaven.com): rock_05 (dirt, rust, brick detail), aerial_grass_rock (grass), bark_brown_02, sandstone_cracks (concrete), mossy_rock (stains), winter_lake_01 (sky).
-ambientCG (ambientcg.com): WoodFloor041, Wood027, Fabric026.
+Poly Haven (polyhaven.com): rock_05 (dirt, rust), aerial_grass_rock (grass), bark_brown_02, sandstone_cracks (concrete), mossy_rock (stains), winter_lake_01 (sky).
+ambientCG (ambientcg.com): Wood027, Fabric026.
 Taken from the aframe-enviropacks package, then recoloured and resized for this game.
 Sounds (js/sounds.js): CC0 (public domain) recordings from OpenGameArt and Freesound authors and Kenney, taken from the game-sound-effects package, then mixed and reshaped for this game.
 The sand (sand.jpg, sand_n.jpg) is painted by code made for this game.
+The walls, streets, planks, painted steel, stains, tracks, palm and pine pictures (brick, fieldstone, ashlar, cobble, wood, paint, stain, tracks, palm, pine) are also made by our own code.

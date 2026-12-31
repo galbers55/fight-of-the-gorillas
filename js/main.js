@@ -382,7 +382,7 @@ function blocked(a, b) { const n = Math.ceil(a.distanceTo(b) / 1.5), p = a.clone
 // ---------- tanks, helicopters and jets ----------
 coverGuns(guns); buildBunkers(scene, W.mats); const drive = makeDriving(W.vehicles, { game, player, army, fx, audio, scene }), spawner = makeSpawner(scene, W, drive, fx, audio), seat = V(), eyeP = V(), viewD = V(), inp = {};
 game.drive = drive;
-const nearby = makeNear(scene, groundH, W.splatAt, p => game.map !== 'lobby' && Math.abs(p.x) < 200), camEye = makeEye(renderer, 1.05);
+const nearby = makeNear(scene, groundH, W.splatAt, p => game.map !== 'lobby' && Math.abs(p.x) < 200), camEye = makeEye(renderer, 1.12);
 const daylight = makeDaylight(scene, W, fx, [...Object.values(GM), ...coins.shiny || []].filter(m => m.envMapIntensity !== undefined));
 const shapeInfo = (t0 => { const n = scanShapes(scene.children, new Set([rig, camera, boat.group, ...army.meshes || [], ...W.vehicles.map(v => v.g)])); return [...n, Math.round(performance.now() - t0)]; })(performance.now());
 // Spawned vehicles only open for the makers and for a device that knows the secret laser code.

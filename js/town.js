@@ -1,5 +1,6 @@
 // The wrecked town on top of the hill, behind the bunker: roads, ruined houses, a clock tower, wrecks and debris.
 import * as THREE from 'three';
+import { rocky } from './age.js';
 import { clamp, smooth, rng, noise, fbm } from './util.js';
 
 export const TOWN = { x0: -56, x1: 56, z0: -108, z1: -202, y: 22 };
@@ -29,11 +30,11 @@ export const TOWN_N = TOWN_POSTS.length; TOWN_POSTS.push([-14, -222.5, 9], [14, 
 export function route(a, b) { const from = { [a]: -1 }, q = [a]; while (q.length) { const n = q.shift(); if (n === b) break; for (const k of LINKS[n]) if (!(k in from)) { from[k] = n; q.push(k); } } const r = []; for (let n = b; n !== -1; n = from[n]) r.unshift(n); return r; }
 
 export function buildTown(scene, K) {
-  const { Batch, box, xform, prep, addSolid, groundH, mats, wall, rubble, bagWall, setBatch, W } = K, r = rng(505), G = new THREE.Group(), B = new Batch(); setBatch(B, r); scene.add(G); W.town = G;
+  const { Batch, box, xform, prep, addSolid, groundH, mats, wall, rubble, bagWall, setBatch, W, T } = K, r = rng(505), G = new THREE.Group(), B = new Batch(); setBatch(B, r); scene.add(G); W.town = G;
   const V = (x, y, z) => new THREE.Vector3(x, y, z), PLASTER = [0xd9c7a4, 0xc9b9a6, 0xb9bdb6, 0xd2a98a, 0xe0d8c6];
   // one ruined house. The front (with the door) looks toward local +z.
   const house = (x, z, yaw, w, d, h, broken) => {
-    const c = Math.cos(yaw), s = Math.sin(yaw), at = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c], y = groundH(x, z) + .02, two = h > 4.6, plaster = r() < .5, mat = plaster ? 'concrete' : 'brick', col = plaster ? PLASTER[r() * 5 | 0] : [0xffffff, 0xe0cfc4, 0xcfc0b8][r() * 3 | 0];
+    const c = Math.cos(yaw), s = Math.sin(yaw), at = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c], y = groundH(x, z) + .02, two = h > 4.6, kind = r(), mat = kind < .4 ? 'plaster' : kind < .75 ? 'fieldstone' : 'brick', col = mat === 'plaster' ? PLASTER[r() * 5 | 0] : mat === 'brick' ? [0xffffff, 0xe0cfc4, 0xcfc0b8][r() * 3 | 0] : [0xffffff, 0xf0e6d2, 0xd8d4c8][r() * 3 | 0];
     const add = (m, sx, sy, sz, lx, ly, lz, cl = 0xffffff, solid = false, rx = 0, ry = 0, rz = 0) => { const p = at(lx, lz); B.add(m, box(sx, sy, sz), xform(p[0], y + ly, p[1], 0, yaw).multiply(xform(0, 0, 0, rx, ry, rz)), .5, cl); if (solid) addSolid(p[0], y + ly, p[1], sx / 2, sy / 2, sz / 2, yaw + ry, m === 'boards' ? 'wood' : 'concrete'); };
     const win = q => [[q, 1.1, .95, 2.25], ...(two ? [[q, 1.1, 3.7, 4.9]] : [])], gable = 1.9;
     wall(...at(0, d / 2), yaw, w, h, [[0, 1.4, 0, 2.3], ...win(-w * .31), ...win(w * .31)], broken, y - .1, mat, col); wall(...at(0, -d / 2), yaw, w, h * .92, [[w * .22, 1.5, 0, 2.3], ...win(-w * .22)], broken, y - .1, mat, col);
@@ -60,7 +61,7 @@ export function buildTown(scene, K) {
     part('concrete', tw, th - 2.6, .4, 0, (th - 2.6) / 2 + 2.6, tw / 2 - .2); part('concrete', 1, 2.6, .4, -1.3, 1.3, tw / 2 - .2); part('concrete', 1, 2.6, .4, 1.3, 1.3, tw / 2 - .2); part('concrete', tw, th - 1, .4, 0, (th - 1) / 2, -tw / 2 + .2); part('concrete', .4, th, tw, -tw / 2 + .2, th / 2, 0); part('concrete', .4, th - 4, tw, tw / 2 - .2, (th - 4) / 2, 0); part('concrete', tw + .5, .3, tw + .5, 0, 10.2, 0, 0xb8ae9c, false);
     for (const [px, pz, hh] of [[-1.5, 1.5, 2.6], [1.5, 1.5, 1.2], [-1.5, -1.5, 1.8]]) part('concrete', .6, hh, .6, px, th - .4 + hh / 2, pz, c, false); T.add('boards', box(.2, .2, 5), xform(tx, y + th + 1, tz, .5, .5), .5, 0x9c8872); T.add('boards', box(.2, .2, 4.4), xform(tx + .6, y + th + .6, tz, -.6, .3), .5, 0x9c8872);
     for (const q of [1, -1]) { const m = xform(tx, y + 12.6, tz + q * (tw / 2 + .02), 0, q > 0 ? 0 : Math.PI); T.add('paint', new THREE.CylinderGeometry(1.25, 1.25, .1, 28).rotateX(S / 2), m, .1, 0xe8e2d2); T.add('dark', new THREE.TorusGeometry(1.25, .07, 6, 28), m, 0); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; T.add('dark', box(.06, .22, .04), m.clone().multiply(xform(Math.sin(a) * 1.05, Math.cos(a) * 1.05, .06, 0, 0, -a)), 0); } T.add('dark', box(.09, .75, .04, 0, .3, 0), m.clone().multiply(xform(0, 0, .09, 0, 0, -2.2)), 0); T.add('dark', box(.07, 1.05, .04, 0, .45, 0), m.clone().multiply(xform(0, 0, .11, 0, 0, .7)), 0); }
-    T.build(scene, mats); }
+    T.build(scene, mats, groundH); }
   // broken fountain in the square
   { const y = groundH(0, -158); B.add('concrete', new THREE.CylinderGeometry(2.4, 2.5, .6, 20, 1, true), xform(0, y + .25, -158), .4, 0xbdb6a8).add('concrete', new THREE.CylinderGeometry(2.1, 2.1, .5, 20, 1, true), xform(0, y + .28, -158), .4, 0x9d978a).add('concrete', new THREE.RingGeometry(2.1, 2.4, 20).rotateX(-S / 2), xform(0, y + .55, -158), .4, 0xc9c2b4).add('concrete', new THREE.CylinderGeometry(.35, .5, 1.5, 10), xform(0, y + .7, -158, .12), .5, 0xbdb6a8).add('concrete', new THREE.CylinderGeometry(1, .3, .35, 14), xform(1.3, y + .6, -157.2, .9, .4), .5, 0xbdb6a8); addSolid(0, y + .25, -158, 1.9, .3, 1.9, .4, 'concrete'); addSolid(0, y + .8, -158, .4, .8, .4, 0, 'concrete'); }
   // burned-out trucks, cars and one tank
@@ -79,8 +80,8 @@ export function buildTown(scene, K) {
   for (const [x, z, t, l] of [[-2.8, -133.4, .05, 3], [3, -138.8, -.1, 2.8], [-5.4, -145.4, .2, 2.6], [5.4, -165.2, 0, 3], [-3, -169.8, .1, 2.8], [2.8, -178.8, -.05, 2.8], [-26, -129.2, .1, 2.6], [-33, -138.7, 0, 2.4], [-29.4, -150.8, .1, 2.6], [25, -129, 0, 2.6], [33, -139.8, .1, 2.4], [28.9, -152.8, 0, 2.6], [-14, -158.4, .1, 2.8], [15, -158.7, -.1, 2.8], [-31, -170.8, 0, 2.8], [31.5, -171.8, 0, 2.6], [-42, -128.8, 0, 2.6], [43, -128.5, 0, 2.6]]) bagWall(x, z, t, l, 3);
   // loose debris everywhere: bricks, chunks, boards
   { const c = new THREE.Color(), lay = (geo, mat, n, size, f) => { const im = new THREE.InstancedMesh(prep(geo, .9), mat, n); for (let i = 0; i < n; i++) { let x, z; if (r() < .62) { const h = H[r() * H.length | 0], a = r() * 6.283, q = 3.5 + r() * 4.5; x = h[0] + Math.cos(a) * q; z = h[1] + Math.sin(a) * q; } else { x = (r() - .5) * 106; z = -110 - r() * 92; } const s = size(); im.setMatrixAt(i, xform(x, groundH(x, z) + f * s, z, mat === mats.wood ? (r() - .5) * .3 : r() * 3, r() * 6.28, mat === mats.wood ? (r() - .5) * .2 : r() * 3, s)); im.setColorAt(i, c.setHSL(.07, .12, .4 + r() * .5)); } im.receiveShadow = true; im.castShadow = false; G.add(im); };
-    lay(box(.42, .2, .22), mats.brick, 1300, () => .5 + r() * .9, .09); lay(new THREE.DodecahedronGeometry(.3, 0), mats.concrete, 420, () => .4 + r() * r() * 1.8, .1); lay(box(.17, .04, 2), mats.wood, 330, () => .5 + r() * .8, .05); }
-  B.build(G, mats);
+    lay(box(.42, .2, .22), mats.brick, 1300, () => .5 + r() * .9, .09); lay(new THREE.DodecahedronGeometry(.3, 0), rocky(mats.concrete.clone(), T, 1.4, [.42, .37, .3], .25), 420, () => .4 + r() * r() * 1.8, .1); lay(box(.17, .04, 2), mats.wood, 330, () => .5 + r() * .8, .05); }
+  B.build(G, mats, groundH);
   for (const p of [[-41, 5, -118], [22, 3, -169], [42, 4.5, -149]]) W.smokes.push({ p: V(p[0], TOWN.y + p[1], p[2]), s: 1.4 });
   W.townHouses = H; setBatch(null);
 }

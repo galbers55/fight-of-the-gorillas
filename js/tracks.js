@@ -1,0 +1,8 @@
+// Tracks of wheels and prints of ape hands and feet, pressed into the snow, the sand and the mud.
+import * as THREE from 'three';
+// lines: [kind (0 wheels, 1 prints), width, [x, z], [x, z], ...]
+export function makeTracks(T, lines, groundAt, dark = 0x6d7a8a, step = 1.2, strong = .8) { const P = [], U = [], I = [], N = [];
+  for (const [kind, w, ...pts] of lines) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1]))), L = c.getLength(), n = Math.max(2, Math.ceil(L / step)), a = new THREE.Vector3(), b = new THREE.Vector3(), long = kind ? w * 2 : w * 2, base = P.length / 3; 
+    for (let i = 0; i <= n; i++) { const t = i / n; c.getPointAt(t, a); c.getTangentAt(t, b); const wob = Math.sin(t * L * .21) * .35; for (const e of [-1, 0, 1]) { const x = a.x - b.z * (e * w / 2 + wob), z = a.z + b.x * (e * w / 2 + wob); P.push(x, groundAt(x, z) + .035, z); U.push((kind ? .5 : 0) + (e + 1) * .25, t * L / long); N.push(0, 1, 0); } if (i < n) for (const k of [0, 1]) { const q = base + i * 3 + k; I.push(q, q + 1, q + 3, q + 1, q + 4, q + 3); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: T.tracks, color: dark, transparent: true, opacity: strong, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.receiveShadow = true; m.renderOrder = -1; return m; }

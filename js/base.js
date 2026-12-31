@@ -76,6 +76,6 @@ export function buildBase(scene, K) {
   W.vehicles = buildVehicles(scene, K, [['tank', -20, F - 14, S], ['tank', -26.5, F - 14, S], ['tank', -33, F - 14, S], ['heli', -28, -249, -.9], ['heli', -28, -268, -1.7], ['jet', 27, -245, 1.9, 0x8f9aa1], ['jet', 28, -261, 1.75, 0x7d8b7a], ['jet', 27, -278, 1.6, 0x8f9aa1], ['truck', 19.5, F - 14.5, S], ['jeep', 24.5, F - 13.5, S], ['truck', -13, 54, 0], ['jeep', -25, 53, 0], ['jet', 150, -143, 0, 0x8f9aa1], ['heli', 172, -148, .6], ['jeep', 105, -132, -.8], ['jeep', 122, 22, 0], ['jeep', -97, 26, 1.57], ['truck', -118, -128, 1.2]]);
   // fuel barrels and crates by the walls
   for (const [x, z] of [[-43, -243], [-42.2, -243.6], [-42.8, -244.6], [42, -238], [43, -238.4], [42.4, -239.4], [-16, -292], [15.4, -291], [16.4, -291.6]]) { B.add('rust', cyl(.34, .34, .95, 14), xform(x, Y + .48, z), .6, 0x9fb08a); addSolid(x, Y + .48, z, .32, .48, .32, 0, 'metal'); } for (const [x, z, s] of [[-41, -262, 1.1], [-41.2, -263.4, .9], [41.5, -270, 1.1], [40.4, -270.6, .8], [-14, -222, .9], [14, -222.6, 1]]) block('boards', s, s, s, x, s / 2, z, 0xb08a58);
-  B.build(G, mats);
+  B.build(G, mats, () => Y);
   let n = 0; W.baseTick = (dt, p) => { if (n < 3) n++; /* drawn once so its shadows get baked */ else if (!(G.visible = (p.z < -110 || p.y > 30) && (Math.abs(p.x) < 95 || p.y > 34))) { up = 0; } else { time.value += dt; if (p.z < F + 8) up = Math.min(1, up + dt / 11); const e = up * up * (3 - 2 * up); flag.position.y = Y + 3.6 + (top - 3.6) * e; } }; W.baseFlag = flag;
 }
