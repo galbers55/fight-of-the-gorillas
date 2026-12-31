@@ -27,3 +27,6 @@ Day and night (js/daylight.js): one full day takes "dayMinutes" in js/config.js.
 Jeep and truck (js/vehicles.js): the truck has 10 seats. Its horn calls your team, and they ride along. A friend can ride too.
 Blowing up vehicles: "health", "boomTimes", "bulletOnTank" and "botBullet" under "vehicles" in js/config.js. In a team room you cannot shoot up the car your friend drives.
 Spawned vehicles open only for the makers and for a device where the laser code was typed (mayEnter in js/main.js).
+The outer lands (js/lands.js says where, js/wilds.js builds them): harbor, fishing village, airfield, jungle and two hills around the old map. Computer soldiers go where the players go.
+Blood (js/fx.js, js/soldiers.js): splashes on the ground, walls and objects fade in "spotSeconds"; hit apes carry up to four bullet marks until they are back in the battle. Settings > Blood turns all of it off.
+In a room the friend sees your real skin, armor, gun, gun wrap and bullet trail (worn in js/net.js, dress in js/main.js).

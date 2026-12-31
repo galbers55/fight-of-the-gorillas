@@ -54,7 +54,7 @@ export const CONFIG = {
     boomTimes: 4, bulletOnTank: .15, botBullet: .35, // rockets and shells hurt a vehicle 4 times as much as a soldier; bullets do little to a tank; computer soldiers do less
     homeAfter: 60, // seconds until one that you left far away is back at the base
   },
-  townAim: { base: [1.1, .6] }, // the same inside the Orangutan base: [Gorillas, Orangutans]; a new map gets its own line here
+  townAim: { base: [1.1, .6], wild: [1, .8] }, // the same inside the Orangutan base: [Gorillas, Orangutans]; a new map gets its own line here
   botVsBotAim: [0.62, 1],   // smaller = straighter shooting
   botBulletSpeed: 110,    // slow enough that you can see them coming
   botGuns: { rifle: 10, smg: 5, mg: 15 },   // damage per body hit
