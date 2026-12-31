@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from '../lib/BufferGeometryUtils.js';
 import { clamp, lerp, smooth, bump, rng, noise, fbm, toTex } from './util.js';
-import { ageAll, groundMark, rocky } from './age.js';
+import { ageAll, groundMark, rocky, edgeOf } from './age.js';
 import { makeTracks } from './tracks.js';
 import { townH, roadAt, nearHole, inTownArea, inBase, buildTown } from './town.js';
 import { buildBase } from './base.js';
@@ -109,7 +109,7 @@ export function prep(geo, uvScale = 0, color = 0xffffff) { // same layout for ev
   return g;
 }
 export const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-export class Batch { constructor() { this.m = {}; } add(mat, geo, mtx, uv = .5, color) { const g = prep(geo, uv, color); if (mtx) g.applyMatrix4(mtx); (this.m[mat] ||= []).push(g); return this; } build(parent, mats, groundAt) { for (const k in this.m) { const g = mergeGeometries(this.m[k]), old = groundAt && mats.aged?.[k], me = new THREE.Mesh(g, old || mats[k]); if (groundAt) groundMark(g, groundAt); me.castShadow = me.receiveShadow = true; me.name = k; parent.add(me); } } }
+export class Batch { constructor(edges) { this.m = {}; this.e = edges; } add(mat, geo, mtx, uv = .5, color) { const src = this.e && geo.index ? { type: geo.type, parameters: geo.parameters, index: geo.index, attributes: { uv: geo.attributes.uv?.clone() } } : geo, g = prep(geo, uv, color); if (this.e) edgeOf(src, g); if (mtx) g.applyMatrix4(mtx); (this.m[mat] ||= []).push(g); return this; } build(parent, mats, groundAt) { for (const k in this.m) { const g = mergeGeometries(this.m[k]), old = groundAt && mats.aged?.[k], me = new THREE.Mesh(g, old || mats[k]); if (groundAt) groundMark(g, groundAt); me.castShadow = me.receiveShadow = true; me.name = k; parent.add(me); } } }
 // Skin stretched over a row of rings: used for ships, planes and soldiers.
 export function loft(rings, closed = true) {
   const n = rings[0].length, pos = [], idx = [], uv = []; rings.forEach((r, j) => r.forEach((p, i) => { pos.push(...p); uv.push(i / n * 4, j); })); const m = closed ? n : n - 1;
@@ -205,7 +205,7 @@ export function buildWorld(scene, T) {
     const mud = [[0, 2.4, [1.2, -112], [.6, -128], [1.5, -146], [4.2, -156]], [0, 2.4, [-1.4, -200], [-.8, -184], [-1.6, -168]], [0, 2.4, [-50, -127.6], [-24, -128], [0, -127.4], [26, -128], [50, -127.6]], [0, 2.4, [-3, -222], [-14, -236], [-12, -256], [4, -268], [18, -254]], [0, 2.4, [4, -224], [16, -238], [10, -262]], [1, 1.1, [-8, -112], [-6.4, -132], [-8, -152], [-6, -176]]];
     const a = makeTracks(T, sand, groundH, 0x8f7450, 1, .75); scene.add(a, makeTracks(T, mud, groundH, 0x5d4f3c, 1, .55)); beachOnly.push(a); }
   buildTown(scene, { Batch, box, xform, prep, addSolid, groundH, mats, wall, rubble, bagWall, W, T, setBatch: (b, r) => { B = b || mainB; R = r || mainR; } });
-  { const b = new Batch(), K = { Batch, box, xform, addSolid, mats, loft, ring, W }; K.wall = (...a) => { const o = B; B = b; wall(...a); B = o; }; K.shared = b; buildBase(scene, K); b.build(W.base, mats, groundH); }
+  { const b = new Batch(), K = { Batch, box, xform, addSolid, mats, loft, ring, W, T, envTex: W.envTex }; K.wall = (...a) => { const o = B; B = b; wall(...a); B = o; }; K.shared = b; buildBase(scene, K); b.build(W.base, mats, groundH); }
 
   // sunk ship: a torn grey hull lying in the shallows
   const hull = (len, w, h, cut) => { const rings = [], N = 16; for (let j = 0; j <= N; j++) { const t = j / N, bow = Math.pow(smooth(0, .3, t), .6), ww = w / 2 * bow, r = []; const jag = cut && j > N - 3 ? 1 : 0; for (let i = 0; i <= 10; i++) { const a = i / 10 * 2 - 1, k = Math.abs(a); let y = k < .5 ? 0 : (k - .5) * 2 * h; const x = Math.sign(a) * ww * (k < .5 ? k * 1.7 : .85 + (k - .5) * .3); y += (1 - bow) * .4 * h * (1 - k); r.push([x, y + (1 - bow) * .7 * (k > .9 ? 1 : 0), -len / 2 + t * len + jag * (R() - .4) * 1.5 - (1 - bow) * k * 1.4]); } rings.push(r); } return loft(rings, false); };
