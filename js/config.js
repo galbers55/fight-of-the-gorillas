@@ -59,6 +59,7 @@ export const CONFIG = {
     boomTimes: 4, bulletOnTank: .15, botBullet: .35, // rockets and shells hurt a vehicle 4 times as much as a soldier; bullets do little to a tank; computer soldiers do less
     homeAfter: 60, // seconds until one that you left far away is back at the base
   },
+  nuke: { seconds: 30, again: 300, high: 310 }, // countdown, seconds until the chicken works again, how high the cloud gets (metres)
   townAim: { base: [1.1, .6], wild: [1, .8] }, // the same inside the Orangutan base: [Gorillas, Orangutans]; a new map gets its own line here
   botVsBotAim: [0.62, 1],   // smaller = straighter shooting
   botBulletSpeed: 110,    // slow enough that you can see them coming
@@ -76,6 +77,11 @@ export const CONFIG = {
     rocket:   { name: 'Rocket launcher', mag: 1, rate: 1,    auto: false, damage: 100, speed: 48, spread: 0.002, kick: 0.08, reload: 2.8, blast: 4.5, noCock: true, about: 'Big boom. One rocket at a time.' }, // blast = how many metres the boom reaches
     laser:    { name: 'Laser gun',      only: true, mag: 60, rate: 10,   auto: true,  damage: 25, speed: 0,   spread: 0.001, kick: 0.001, reload: 2.2, beam: true, noCock: true, about: 'The strongest gun! Shoots perfectly straight.' },
     minigun:  { name: 'Minigun',        mag: 200, rate: 25,  auto: true,  damage: 10, speed: 240, spread: 0.02,  kick: 0.005, reload: 3.6, spin: .7, level: 25, noCock: true, about: '200 bullets! Hold to spin it up.' }, // spin = seconds until the barrels are fast enough, level = the level you need
+    // secret toys: dev = only the makers can see and use them
+    banana:   { name: 'Banana gun',     dev: true, mag: 60, rate: 9, auto: true, damage: 50, speed: 260, spread: 0.004, kick: 0.012, reload: 1.8, clip: 'banana', about: '60 bullets, 50 damage. Do not eat it.' },
+    kick:     { name: 'Kick hammer',    dev: true, mag: Infinity, rate: 2, auto: false, damage: 300, speed: 0, spread: 0, kick: 0, reload: 0, reach: 2.6, hammer: 1, about: 'One hit and they fly. Kicks a friend out of your room.' },
+    ban:      { name: 'Ban hammer',     dev: true, mag: Infinity, rate: 2, auto: false, damage: 300, speed: 0, spread: 0, kick: 0, reload: 0, reach: 2.6, hammer: 2, about: 'They are gone. A friend can not come back into this room.' },
+    chicken:  { name: 'Squeaky chicken', dev: true, mag: Infinity, rate: 5, auto: false, damage: 0, speed: 0, spread: 0, kick: 0, reload: 0, squeak: true, about: 'Squeeze it... and a nuke comes in 30 seconds.' },
     // World War 2 and World War 1 guns, and the M16 (era = the small word on the menu)
     m16:      { name: 'M16',            mag: 30, rate: 12.5, auto: true,  damage: 9,  speed: 320, spread: 0.005, kick: 0.015, reload: 2.0, about: 'Fast, straight and easy to hold.' },
     garand:   { name: 'M1 Garand',      mag: 8,  rate: 4,    auto: false, damage: 30, speed: 290, spread: 0.002, kick: 0.045, reload: 1.8, clip: 'clip', about: 'World War 2. 8 strong shots, as fast as you click.' },

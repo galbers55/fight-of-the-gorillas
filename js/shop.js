@@ -91,7 +91,7 @@ export function makeShop({ store, say, audio, onChange }) {
     tab: 'outfit', sel: null, streak: 0, cheers: [], gun: null, stand: false,
     earn(n, why) { bank.money += n; keep(); if (why) S.cheers.push(`${why} +${num(n)} Monk Money`); },
     // your level comes from all the knockouts you ever made
-    get level() { return 1 + Math.floor(Math.sqrt(bank.kills / C.levelCurve) + 1e-9); }, need: l => Math.ceil(C.levelCurve * (l - 1) ** 2 - 1e-9), laser: false, locked: g => !S.dev && (S.level < (C.guns[g].level || 1) || (!!C.guns[g].only && !S.laser)),
+    get level() { return 1 + Math.floor(Math.sqrt(bank.kills / C.levelCurve) + 1e-9); }, need: l => Math.ceil(C.levelCurve * (l - 1) ** 2 - 1e-9), laser: false, locked: g => !S.dev && (S.level < (C.guns[g].level || 1) || (!!C.guns[g].only && !S.laser) || !!C.guns[g].dev),
     get levelText() { const l = S.level, n = S.need(l + 1) - bank.kills; return `You are level ${l}. ${n} more knockout${n === 1 ? '' : 's'} to level ${l + 1}.`; },
     kill() { const was = S.level; S.streak++; bank.kills++; if (S.level > was) { const g = Object.values(C.guns).find(q => q.level > was && q.level <= S.level); S.cheers.push(`Level ${S.level}!` + (g ? ` You unlocked the ${g.name}!` : '')); audio.levelUp(!!g); } bank.money += M.perKill; if (S.streak % M.streak === 0) S.earn(M.streakBonus, `${S.streak} in a row!`); if (bank.kills % M.milestone === 0) S.earn(M.milestoneBonus, `${num(bank.kills)} knockouts!`); keep(); },
     trying(t) { return S.page === 'shop' && S.tab === t && S.sel ? S.sel : bank[t]; },

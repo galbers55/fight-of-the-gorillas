@@ -1,5 +1,6 @@
 // Guns from World War 1 and World War 2, the M16, and the two things you throw: the RC car and the drone.
 // Built like the other weapons (guns.js, arsenal.js): -Z is forward, the origin is the grip.
+import { TOYS, makeToys } from './toys.js';
 import * as THREE from 'three';
 import { Batch, box, xform } from './world.js';
 import { cyl, slab, finish, BLUE, DARK, WORN } from './guns.js';
@@ -106,7 +107,7 @@ function makeDrone(mats) { // four arms, four rotors, a camera in front and a bo
   const turn = []; for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { b.add('black', box(.016, .012, .16, 0, 0, 0), xform(x * .075, y + .01, z * .075, 0, x * z * .785, 0), 0, 0x24272a).add('steel', cyl(.014, .014, .03, 0, 0, 14).rotateX(Math.PI / 2).translate(x * .13, y + .02, z * .13), null, 6, DARK).add('glow', new THREE.SphereGeometry(.005, 8, 6).translate(x * .13, y - .002, z * .13), null, 0, z < 0 ? 0x38ff6a : 0xff3322); const w = G(), wb = new Batch(); for (const a of [0, Math.PI]) wb.add('black', box(.075, .003, .014, .04, 0, 0), xform(0, 0, 0, 0, a, 0), 0, 0x15161a); wb.build(w, mats); w.position.set(x * .13, y + .04, z * .13); g.add(w); turn.push(w); } b.build(g, mats);
   const mag = G(); g.add(mag); return finish(g, { mag, bolt: G(), turn, spinOn: 'y', muzzle: V(0, y, -.11), fore: V(0, 0, -99), eject: V(0, 0, 0), sight: V(0, y + .2, .3) });
 }
-export function makeOldGuns(mats) { return { m16: makeM16(mats), garand: makeGarand(mats), mp40: makeMp40(mats), ppsh: makePpsh(mats), stg44: makeStg(mats), bar: makeBar(mats), mg42: makeMg42(mats), colt: makeColt(mats), lee: makeLee(mats), trench: makeTrench(mats), lewis: makeLewis(mats), luger: makeLuger(mats), rc: makeRc(mats), drone: makeDrone(mats) }; }
+export function makeOldGuns(mats) { return { m16: makeM16(mats), garand: makeGarand(mats), mp40: makeMp40(mats), ppsh: makePpsh(mats), stg44: makeStg(mats), bar: makeBar(mats), mg42: makeMg42(mats), colt: makeColt(mats), lee: makeLee(mats), trench: makeTrench(mats), lewis: makeLewis(mats), luger: makeLuger(mats), rc: makeRc(mats), drone: makeDrone(mats), ...makeToys(mats) }; }
 // The weapon wall in the boat has pages. Each weapon has its own place: [side, forward or back, height].
 const W8 = [[-1, .5, 1.02], [-1, -.8, 1.02], [-1, .5, .56], [-1, -.8, .56], [1, .5, 1.02], [1, -.8, 1.02], [1, .5, .56], [1, -.8, .56]], page = (...k) => Object.fromEntries(k.map((q, i) => [q, W8[i]]));
 export const SETS = [
@@ -114,5 +115,6 @@ export const SETS = [
   { name: 'World War 2', at: page('tommy', 'mp40', 'ppsh', 'stg44', 'garand', 'bar', 'mg42', 'colt') },
   { name: 'World War 1', at: page('lee', 'lewis', 'trench', 'luger') },
   { name: 'Throwables', at: { rc: [-1, 0, .75], drone: [1, 0, .75] } },
+  TOYS,
 ]; delete SETS[0].at.tommy;
-export const KEYS = ['smg', 'ak47', 'm16', 'lmg', 'marksman', 'sniper', 'rocket', 'laser', 'knife', 'minigun', ...Object.keys(SETS[1].at), ...Object.keys(SETS[2].at), 'rc', 'drone'];
+export const KEYS = ['smg', 'ak47', 'm16', 'lmg', 'marksman', 'sniper', 'rocket', 'laser', 'knife', 'minigun', ...Object.keys(SETS[1].at), ...Object.keys(SETS[2].at), 'rc', 'drone', ...Object.keys(TOYS.at)];

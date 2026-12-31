@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from '../lib/BufferGeometryUtils.js';
 import { Batch, box, xform, addSolid, loft, ring } from './world.js';
+import { BUNKERS } from './places.js';
 import { rng, noise, fbm, smooth, clamp } from './util.js';
 import { CX, HALF, STEP, LAKE, PEAK, CAMP, AREAS, COVER, ICY, IGLOOS as spots, icyH, iceAt, outer } from './icy.js';
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -30,7 +31,7 @@ export function buildArctic(T, mats0) {
 
   // free spots: not on a path, not on the ice, not at the start
   const paths = []; for (const L of ICY) { L.n.forEach((a, i) => L.l[i].forEach(j => { if (j > i) paths.push([a[0] - CX, a[1], L.n[j][0] - CX, L.n[j][1]]); })); for (const g of L.gate) paths.push([g[0] - CX, g[1], L.n[g[2]][0] - CX, L.n[g[2]][1]]); L.posts.forEach(p => paths.push([p[0] - CX, p[1], L.n[p[2]][0] - CX, L.n[p[2]][1]])); }
-  const onPath = (u, v, w) => { for (const [a, b, c, d] of paths) { const dx = c - a, dz = d - b, t = clamp(((u - a) * dx + (v - b) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(u - a - dx * t, v - b - dz * t) < w) return true; } return false; }, used = [], free = (u, v, w) => { if (onPath(u, v, w) || Math.hypot(u - CAMP.x, v - CAMP.z) < 9 + w || Math.hypot(u + 4, v + 96) < 7 + w || used.some(q => Math.hypot(q[0] - u, q[1] - v) < q[2] + w)) return false; used.push([u, v, w]); return true; };
+  const onPath = (u, v, w) => { for (const [a, b, c, d] of paths) { const dx = c - a, dz = d - b, t = clamp(((u - a) * dx + (v - b) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(u - a - dx * t, v - b - dz * t) < w) return true; } return false; }, used = BUNKERS.filter(q => q.x > 1000).map(q => [q.x - CX, q.z, 4.5]), free = (u, v, w) => { if (onPath(u, v, w) || Math.hypot(u - CAMP.x, v - CAMP.z) < 9 + w || Math.hypot(u + 4, v + 96) < 7 + w || used.some(q => Math.hypot(q[0] - u, q[1] - v) < q[2] + w)) return false; used.push([u, v, w]); return true; };
   const inst = (g, mat, list, name = '') => { const me = new THREE.InstancedMesh(g, mat, list.length); list.forEach((m, i) => me.setMatrixAt(i, m)); me.castShadow = me.receiveShadow = true; me.name = name; me.computeBoundingSphere(); G.add(me); return me; };
 
   // igloos made of snow blocks, with a little tunnel to crawl in, a fur on the floor and a warm lamp

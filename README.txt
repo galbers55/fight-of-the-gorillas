@@ -39,3 +39,4 @@ RC car and drone (js/gadgets.js): speed, battery and boom are under rc and drone
 Lightning wrap and the makers-only giant face: js/shop.js (storm, face) and js/outfits.js.
 Real-life look (js/look.js): colors, haze, camera exposure, grass and stones near you. Film grain and dark edges are in the lens shader in js/main.js, switch: Settings > Body camera look.
 Open wounds on fallen apes: js/soldiers.js (leaveBody). Settings > Blood turns them off.
+Secret toys (js/toys.js, only for the makers): banana gun, kick hammer, ban hammer and the squeaky chicken. The chicken calls the nuke (js/nuke.js): 30 seconds, then everyone who is not on that team is knocked out, unless they stand in a nuke bunker (BUNKERS in js/places.js). Numbers: "nuke" in js/config.js. In a room these only work for a player who proved that they are a maker.
