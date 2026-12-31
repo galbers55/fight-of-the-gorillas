@@ -1,6 +1,7 @@
 // The outer lands on both sides of the old map: how high the ground is, the roads, and where soldiers walk and hide there.
 // East (+x): harbor on the beach, airfield on the hill. West (-x): fishing village with a lighthouse, jungle on the hill.
 import { clamp, lerp, smooth, fbm } from './util.js';
+import { placeAt } from './places.js';
 
 export const EDGE = 208, PLATEAU = 24, QUAY = { x0: 104, x1: 182, z0: 30, z1: 81, y: 1.9 }, LIGHT = { x: -176, z: 58, y: 4.4 }, RUNWAY = { x: 150, z0: -132, z1: -292, w: 9 }, TEMPLE = { x: -178, z: -165 };
 const ROADS = [[54, -158, 112, -158, 3], [54, -128, 84, -128, 3], [84, -128, 112, -140, 3], [112, -118, 112, -262, 3], [112, -158, 150, -158, 3], [112, -262, 150, -262, 3], [112, -118, 118, -40, 3], [118, -40, 118, 32, 3], [146, -200, 178, -200, 3], [-54, -28, -90, 28, 0], [-92, 28, -180, 28, 2.6], [-140, 28, -140, 50, 2.2]];
@@ -28,5 +29,5 @@ export const LANDS = [
   { name: 'the jungle', at: (x, z) => x < -84 && z < -108, n: [[-102, -138], [-122, -160], [-145, -178], [-145, -214], [-118, -206], [-172, -212], [-150, -258], [-116, -250], [-170, -184]], l: [[1], [0, 2, 4], [1, 3, 8], [2, 4, 5, 6], [1, 3, 7], [3, 8], [3, 7], [4, 6], [2, 5]],
     posts: [[-96, -146, 0], [-112, -134, 0], [-129, -153, 1], [-115, -166, 1], [-152, -171, 2], [-138, -186, 2], [-152, -221, 3], [-138, -207, 3], [-111, -199, 4], [-125, -213, 4], [-179, -205, 5], [-166, -219, 5], [-157, -251, 6], [-143, -265, 6], [-109, -257, 7], [-123, -243, 7]], gate: [[-92, -128, 0], [-150, -294, 6]] },
   hill(1), hill(-1)];
-export const landAt = (x, z) => Math.abs(x) < 84 || x > 400 ? null : LANDS.find(L => L.at(x, z)) || null;
+export const landAt = (x, z) => x > 400 ? placeAt(x).land?.(x, z) || null : Math.abs(x) < 84 ? null : LANDS.find(L => L.at(x, z)) || null;
 export function routeIn(L, a, b) { const from = { [a]: -1 }, q = [a]; while (q.length) { const n = q.shift(); if (n === b) break; for (const k of L.l[n]) if (!(k in from)) { from[k] = n; q.push(k); } } const r = []; for (let n = b; n !== -1 && n !== undefined; n = from[n]) r.unshift(n); return r; }

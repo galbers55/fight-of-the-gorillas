@@ -7,8 +7,8 @@ import { groundH, floorH, nearSolids } from './world.js';
 const S = .2, R = .25, tops = new Map(), sides = new Set(), OX = 1200, OZ = 2000, cell = (x, z) => (Math.floor(x / S) + OX) * 4096 + Math.floor(z / S) + OZ, row = y => Math.floor(y / R) + 32;
 const covered = (x, y, z) => { for (const s of nearSolids(x, z)) { if (s.noWalk || s.off) continue; const dx = x - s.x, dz = z - s.z; if (Math.abs(y - s.y) < s.hy + .1 && Math.abs(dx * s.c - dz * s.s) < s.hx + .12 && Math.abs(dx * s.s + dz * s.c) < s.hz + .12) return true; } return false; };
 
-export function scanShapes(roots, skip) {
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), M = new THREE.Matrix4(), I = new THREE.Matrix4(), low = new Map(); tops.clear(); sides.clear();
+export function scanShapes(roots, skip, add) { // add: a new place came in, keep what we already know
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), M = new THREE.Matrix4(), I = new THREE.Matrix4(), low = new Map(); if (!add) { tops.clear(); sides.clear(); }
   const ground = (k, x, z) => { let g = low.get(k); if (g === undefined) low.set(k, g = groundH(x, z)); return g; };
   const put = (x, y, z, flat) => {
     const k = cell(x, z), g = ground(k, x, z);

@@ -91,7 +91,7 @@ export function buildVehicles(scene, { Batch, box, xform, addSolid, mats, loft, 
     v.solids = v.hard.map(h => addSolid(x, 0, z, h[3], h[4], h[5], yaw, 'metal')); list.push(v); goHome(v);
   }
   // another one of the same kind, for the spawn mod (it shares the shapes, so it costs little memory)
-  list.copy = (kind, x, z, yaw, id) => { const o = list.find(v => v.kind === kind), g = o.g.clone(true), at = (from, to) => { const path = []; for (let q = from; q !== o.g; q = q.parent) path.unshift(q.parent.children.indexOf(q)); return path.reduce((q, i) => q.children[i], to); }, v = { ...o, id, g, p: V(), vel: V(), home: [x, z, yaw], yaw, sp: 0, slip: 0, nose: 0, spin: 0, wreck: 0, far: false, busy: false, goal: null, extra: true };
+  list.copy = (kind, x, z, yaw, id, extra = true) => { const o = list.find(v => v.kind === kind), g = o.g.clone(true), at = (from, to) => { const path = []; for (let q = from; q !== o.g; q = q.parent) path.unshift(q.parent.children.indexOf(q)); return path.reduce((q, i) => q.children[i], to); }, v = { ...o, id, g, p: V(), vel: V(), home: [x, z, yaw], yaw, sp: 0, slip: 0, nose: 0, spin: 0, wreck: 0, far: false, busy: false, goal: null, extra };
     for (const k of ['shell', 'inner', 'turret', 'gun', 'mount', 'rotor', 'tail']) if (o[k]) v[k] = at(o[k], g); g.traverse(m => { if (m.name === 'sign') m.visible = false; }); g.visible = v.shell.visible = true; v.inner.visible = false; v.shade = o.shade.clone(); v.shade.material = o.shade.material.clone(); scene.add(g, v.shade); v.solids = v.hard.map(h => addSolid(x, 0, z, h[3], h[4], h[5], yaw, 'metal')); goHome(v); return v; };
   return list;
 }

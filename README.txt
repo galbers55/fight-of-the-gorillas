@@ -8,7 +8,7 @@ Monk Money, shop and locker (js/shop.js): earned only by playing, never with rea
 
 Orangutan base behind the town (js/base.js): walls, walkway, flag, house, parked trucks and the places where the tanks, helicopters and jets stand. Its position numbers are under BASE in js/town.js.
 
-Map voting (js/maps.js): one big map for now (D-Day: Omaha Beach = beach, town and Orangutan base). New maps are added in MAPS there. Fairness inside the base is "townAim" in js/config.js. Menu pictures are tex/map_*.jpg.
+Map voting (js/maps.js): two maps: D-Day: Omaha Beach (beach, town and Orangutan base) and Arctic (js/icy.js says how high the snow is and where soldiers fight, js/arctic.js builds it the first time somebody goes there). In a room the host's map counts. New maps are added in MAPS there. Fairness inside the base is "townAim" in js/config.js. Menu pictures are tex/map_*.jpg.
 
 Tanks, helicopters and jets you can drive (js/vehicles.js): speed, damage, shooting speed and armor are under "vehicles" in js/config.js.
 
