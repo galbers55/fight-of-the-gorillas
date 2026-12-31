@@ -49,7 +49,7 @@ export const OUTFIT = {
     suit(k) { k.ball(.2, 0x2a2a2e, 0, .42, -.18, 1, 1.05, .85); } },
 };
 let mat; const made = {};
-export function fit(key, who) { const id = key + who; if (made[id]) return made[id]; mat ||= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); const O = OUTFIT[key], h = new Kit(), s = new Kit(); O.hat(h); O.suit(s); return made[id] = { hat: h.mesh(mat), suit: s.mesh(mat), armor: O.armor }; }
+export function fit(key, who) { const id = key + who; if (made[id]) return made[id]; mat ||= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); const O = OUTFIT[key], h = new Kit(), s = new Kit(); O.hat(h); O.suit(s); for (const g of s.l) { g.scale(.735, 1, .75); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, .36 + (p.getY(i) - .235) * .77); } for (const g of h.l) g.translate(0, -.9, 0).scale(1.14, 1.14, 1.14).translate(0, .9, 0); return made[id] = { hat: h.mesh(mat), suit: s.mesh(mat), armor: O.armor }; }
 export function outfitPic(g, k) { // a small doodle on top of the ape in the shop
   const el = (x, y, a, b, f, r = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); }, ln = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }, tri = (c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y]) => g.lineTo(x, y)); g.fill(); };
   ({ ginger() { ln('#fffaf0', 6, ...Array.from({ length: 11 }, (_, i) => [146 + i * 10.8, i % 2 ? 36 : 46])); [['#d8202a', 174], ['#2fa845', 200], ['#f0c022', 226]].forEach(([c, x]) => el(x, 24, 8, 7, c)); },

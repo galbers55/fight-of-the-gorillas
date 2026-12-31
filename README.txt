@@ -6,9 +6,9 @@ The gun sounds are real, free-to-use (CC0) recordings, listed in tex/CREDITS.txt
 
 Monk Money, shop and locker (js/shop.js): earned only by playing, never with real money. Rewards are under "money" in js/config.js; items and prices are in ITEMS in js/shop.js. The bank and everything bought are saved in the browser of each device.
 
-Orangutan base behind the town (js/base.js): walls, walkway, flag, house, parked trucks and the places where the tanks, helicopters and jets stand. Its position numbers are under BASE in js/town.js.
+Capuchin base behind the town (js/base.js): walls, walkway, flag, house, parked trucks and the places where the tanks, helicopters and jets stand. Its position numbers are under BASE in js/town.js.
 
-Map voting (js/maps.js): four maps: D-Day: Omaha Beach (beach, town and Orangutan base), Atlantis, Arena (js/pit.js says how high the ground is and where soldiers fight, js/arena.js builds it) and Arctic (js/icy.js says how high the snow is and where soldiers fight, js/arctic.js and js/northland.js build it the first time somebody goes there). In a room the host's map counts. New maps are added in MAPS there. Fairness inside the base is "townAim" in js/config.js. Menu pictures are tex/map_*.jpg.
+Map voting (js/maps.js): four maps: D-Day: Omaha Beach (beach, town and Capuchin base), Atlantis, Arena (js/pit.js says how high the ground is and where soldiers fight, js/arena.js builds it) and Arctic (js/icy.js says how high the snow is and where soldiers fight, js/arctic.js and js/northland.js build it the first time somebody goes there). In a room the host's map counts. New maps are added in MAPS there. Fairness inside the base is "townAim" in js/config.js. Menu pictures are tex/map_*.jpg.
 Atlantis map: js/sea.js (how deep the sea is, where soldiers fight), js/ocean.js (builds it the first time somebody goes there), js/scuba.js (air tanks, masks, plastic gun covers), js/shark.js (the megalodon; numbers under "shark" in js/config.js). Boat, jet ski, submarine, seaplane and water helicopter are in js/vehicles.js with their numbers under "vehicles" in js/config.js.
 
 Tanks, helicopters and jets you can drive (js/vehicles.js): speed, damage, shooting speed and armor are under "vehicles" in js/config.js.

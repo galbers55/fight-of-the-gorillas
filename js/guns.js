@@ -52,6 +52,6 @@ function handShape(mats, left, open) {
 export function makeHand(mats, left) { // your own big gorilla hand: open, or closed while you squeeze the grip
   const g = new THREE.Group(), a = handShape(mats, left, false), o = handShape(mats, left, true); o.visible = false; g.add(a, o); g.userData.close = on => { a.visible = on; o.visible = !on; }; return g;
 }
-export function makeArm(mats) { const b = new Batch(), g = new THREE.Group(); b.add('fur', loft([ring(0, .056, .058, 0, 16), ring(.3, .066, .068, 0, 16), ring(.5, .06, .062, 0, 16), ring(.75, .078, .08, 0, 16), ring(1, .09, .09, 0, 16)]), null, 5, 0xffffff); b.build(g, mats); g.traverse(m => { m.frustumCulled = false; m.castShadow = false; }); return g; }
+export function makeArm(mats) { const b = new Batch(), g = new THREE.Group(); b.add('fur', loft([ring(0, .055, .057, 0, 16), ring(.3, .057, .059, 0, 16), ring(.5, .052, .054, 0, 16), ring(.75, .06, .062, 0, 16), ring(1, .066, .066, 0, 16)]), null, 5, 0xffffff); b.build(g, mats); g.traverse(m => { m.frustumCulled = false; m.castShadow = false; }); return g; }
 // small screen on the gun: health, bullets, score, clock
 export function makePanel(w = 256, h = 128) { const c = canvas(w, h), t = toTex(c, true, false); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; const m = new THREE.Mesh(new THREE.PlaneGeometry(1, h / w), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, fog: false })); m.userData = { c, g: c.getContext('2d'), t }; return m; }
