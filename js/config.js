@@ -29,6 +29,18 @@ export const CONFIG = {
     ladder: ['tommy', 'mp40', 'ak47', 'trench', 'garand', 'mg42', 'sniper', 'luger', 'rocket', 'colt', 'knife'], perGun: 2, // Gun Game: the weapons in order, and how many knockouts you need with each
     shotHurt: 3,          // One Shot: hits on you are this many times stronger
   },
+  // --- the trading post and your storage in the lobby ---
+  trade: {
+    bag: 10, bigBag: 25, bagPrice: 800, box: 100, // how many things fit in your backpack, the big one, and your storage
+    picks: { // hits = how often you hit a rock until it breaks, gets = how many pieces you get
+      pick1: { name: 'Pickaxe', price: 150, hits: 5, gets: 1, color: 0x9a9c9e, text: 'Breaks shiny rocks in 5 hits. You get 1 piece.' },
+      pick2: { name: 'Strong pickaxe', price: 750, hits: 3, gets: 2, color: 0x5d7fa8, text: 'Breaks rocks in 3 hits. You get 2 pieces.' },
+      pick3: { name: 'Gold pickaxe', price: 3000, hits: 2, gets: 3, color: 0xe0a62c, text: 'Breaks rocks in 2 hits. You get 3 pieces.' },
+    },
+    ores: { iron: { name: 'Iron', price: 8, often: 40, color: 0xc08a6a }, silver: { name: 'Silver', price: 15, often: 28, color: 0xd6e2ec }, gold: { name: 'Gold', price: 30, often: 18, color: 0xffc22e }, ruby: { name: 'Ruby', price: 70, often: 10, color: 0xff3350 }, diamond: { name: 'Diamond', price: 160, often: 4, color: 0x7df0ff } }, // often = bigger is more common
+    back: 90, swing: 1.8,      // seconds until a broken rock is back, and how fast you must swing in the headset
+    spots: { dday: [[8, -36, 36, -14, 48], [3, -34, 34, -60, -38], [7, -34, 34, -192, -112], [5, -40, 40, -285, -222], [5, 105, 181, 32, 79]], arctic: [[10, 1262, 1338, 30, 125], [12, 1180, 1420, -130, 130]], arena: [[10, 728, 792, -42, 42]], ocean: [[18, 2040, 2160, -95, 95]] }, // how many rocks, and where (x from, x to, z from, z to)
+  },
   // --- day and night: how many minutes one whole day and night takes ---
   dayMinutes: 10,
   // --- moving with your arms ---

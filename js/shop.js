@@ -87,7 +87,7 @@ function plainPic(t, gun) { if (t === 'wrap') return gun; if (t === 'trail') ret
 export function makeShop({ store, say, audio, onChange }) {
   let S = null;
   const bank = { money: M.gift, kills: 0, own: [], outfit: null, wrap: null, skin: null, trail: null, ...store.get('bank', {}) }, keep = () => store.set('bank', bank), owns = (t, k) => S?.dev || (bank.own.includes(t + ':' + k) && !item(t, k)?.[4]); if (!(bank.money >= 0)) bank.money = 0; for (const t in ITEMS) if (bank[t] && !(owns(t, bank[t]) && item(t, bank[t]))) bank[t] = null;
-  S = { bank, dev: false,
+  S = { bank, keep, dev: false,
     setDev() { S.dev = true; const w = store.get('devwear', {}); for (const t in ITEMS) if (w[t] && item(t, w[t])) bank[t] = w[t]; onChange(); }, // the makers of the game own everything; see whoPlays in main.js
     tab: 'outfit', sel: null, streak: 0, cheers: [], gun: null, stand: false,
     earn(n, why) { bank.money += n; keep(); if (why) S.cheers.push(`${why} +${num(n)} Monk Money`); },
