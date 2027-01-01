@@ -1,6 +1,8 @@
 // The robot rat of Monster Mode: who it is, how the computer plays it, catching somebody, and shutting it down. Numbers are under `modes.monster` in config.js.
 import * as THREE from 'three';
 import { makeRatBody, makeOwnArms } from './ratbody.js';
+import { newBeast } from './beasts.js';
+import { FORM, formArms } from './forms.js';
 import { makeCheese, MOVES, LENGTH } from './cheese.js';
 import { findPath, straight, navReset } from './nav.js';
 import { pushOut, hitStep } from './world.js';
@@ -8,12 +10,13 @@ import { standH } from './shape.js';
 import { clamp, smooth } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = 1.7, UP = V(0, 1, 0), turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function makeRat(scene, ctx) { // ctx: game, player, opt, R, mats, audio, fx, camera, ctrl, xr(), army, say, buzz, caught(), credit(), shake(v)
-  const { game, player, R, audio, fx } = ctx; let body = null, own = null, cheese = null; const a = V(), b = V(), f = V(), q = new THREE.Quaternion(), e = new THREE.Euler(), net = () => ctx.net;
+  const { game, player, R, audio, fx } = ctx; const suits = {}; let body = null, own = null, cheese = null; const a = V(), b = V(), f = V(), q = new THREE.Quaternion(), e = new THREE.Euler(), net = () => ctx.net;
   const S = { who: null, bot: null, p: V(), yaw: 0, hp: 1, stun: 0, speed: 0, wake: 0, hold: null, vic: null, total: 0, swipe: 0, far: null,
     get on() { return !!S.who && game.mode === 'monster' && game.state === 'play'; }, get me() { return S.on && S.who === 'me'; }, get mine() { return S.who === 'me' || S.who === 'bot' && !net().puppet; }, get busy() { return !!S.vic || !!S.hold; }, get frozen() { return S.me && (S.stun > 0 || !!S.vic && !ctx.xr()); },
     get name() { return S.who === 'bot' ? S.bot?.name || 'An ape' : S.who === 'friend' ? net().friend?.name || 'Your friend' : 'You'; }, get body() { return body; }, get cheese() { return cheese; },
-    make() { if (body) return; body = makeRatBody(ctx.mats); scene.add(body.G); own = makeOwnArms(ctx.mats); own.forEach(o => scene.add(o)); cheese = makeCheese(scene, { audio, fx, floor: (x, z, y) => standH(x, z, y) }); },
-    begin(who, home) { S.make(); navReset(); Object.assign(S, { who, role: who, nick: '', bot: null, hp: R.health, stun: 0, speed: 0, wake: who === 'bot' ? R.headStart : 0, hold: null, vic: null, total: 0, far: null, path: [], goal: null, think: 0, fix: 0 }); cheese.stop(); if (home) S.p.set(home.x, standH(home.x, home.z, home.y ?? 3), home.z); S.yaw = 0; },
+    dress(k) { if (body) body.G.visible = false; own?.forEach(o => { o.visible = false; }); const s = suits[k || 'rat'] ||= k ? { body: newBeast(FORM[k], ctx.mats, true), own: formArms(FORM[k], ctx.mats, true) } : { body: makeRatBody(ctx.mats), own: makeOwnArms(ctx.mats) }; if (!s.in) { s.in = true; scene.add(s.body.G, ...s.own); } body = s.body; own = s.own; },
+    make() { if (cheese) return; cheese = makeCheese(scene, { audio, fx, floor: (x, z, y) => standH(x, z, y) }); },
+    begin(who, home) { S.make(); S.dress(who === 'me' ? ctx.form() : who === 'friend' ? net().man?.form : null); navReset(); Object.assign(S, { who, role: who, nick: '', bot: null, hp: R.health, stun: 0, speed: 0, wake: who === 'bot' ? R.headStart : 0, hold: null, vic: null, total: 0, far: null, path: [], goal: null, think: 0, fix: 0 }); cheese.stop(); if (home) S.p.set(home.x, standH(home.x, home.z, home.y ?? 3), home.z); S.yaw = 0; },
     isBot(m) { if (S.bot) S.bot.ghostly = false; S.bot = m; if (m) { m.prey = false; m.ghostly = true; m.dead = m.down = true; m.body = m.tr = m.lie = null; m.fall = 1; m.deadFor = 9; m.respawn = 1e9; } },
     stop() { if (!S.who) return; S.nick = S.name; if (S.bot) { S.bot.ghostly = false; S.bot.respawn = 1; } S.who = null; S.vic = S.hold = null; if (body) { body.G.visible = false; cheese.stop(); own.forEach(o => { o.visible = false; }); } audio.rat(null); player.cheese = 0; },
     // shots at the rat: it does not die, it breaks down for a while and starts again

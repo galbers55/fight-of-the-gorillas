@@ -31,6 +31,8 @@ const PAT = {
   snow: (u, v, o) => { const [d] = nearest(sprinkles, u, v); set(o, [226, 234, 242], [250, 252, 255], fbm(u * 8, v * 8, 3, 8)); if (d < .012) set(o, [190, 215, 245], [190, 215, 245], 0); },
   black: (u, v, o) => plush(o, u, v, [15, 15, 17], [40, 40, 44]),
   storm: (u, v, o) => { const z = (a, b) => Math.abs(fbm(u * 3 + a, v * 3 + b, 4, 3) - .5), L = d => 1 - smooth(.006, .03, d), g = d => (1 - smooth(0, .13, d)) * .4, r = z(0, 0), b = z(1, 2); set(o, [8, 7, 20], [8, 7, 20], 0); o[0] += 247 * clamp(L(r) + g(r), 0, 1); o[2] += 235 * clamp(L(b) + g(b), 0, 1); o[1] += 170 * L(b) + 60 * L(r); o[1] = Math.min(255, o[1]); },
+  nana: (u, v, o) => { const [d] = nearest(sprinkles, u, v); set(o, [222, 160, 14], [240, 186, 40], fbm(u * 5, v * 5, 3, 5)); if (d < .03) set(o, [74, 44, 16], o.slice(), smooth(.008, .03, d)); },
+  quack: (u, v, o) => { set(o, [255, 176, 8], [255, 196, 24], noise(u * 3, v * 3, 3)); },
   gold: (u, v, o) => { set(o, [255, 186, 52], [255, 214, 104], noise(u * 6, v * 6, 6)); },
 };
 const GLOW = { storm: 1, lava: .75, galaxy: .3, rainbow: .12 }, texs = {}, pics = {};
@@ -38,7 +40,7 @@ const pat = k => texs[k] ||= toTex(pics[k] = pixels(256, PAT[k])), patCanvas = k
 
 // ---------- everything you can buy ----------
 export const ITEMS = {
-  outfit: [['ginger', 'Gingerbread', 500], ['santa', 'Santa', 400], ['elf', 'Elf', 300], ['deer', 'Reindeer', 350], ['snowman', 'Snowman', 450], ['candy', 'Candy cane', 400], ['face', 'Giant face', 0, null, true]], // true at the end = only for the makers of the game
+  outfit: [['ginger', 'Gingerbread', 500], ['santa', 'Santa', 400], ['elf', 'Elf', 300], ['deer', 'Reindeer', 350], ['snowman', 'Snowman', 450], ['candy', 'Candy cane', 400], ['face', 'Giant face', 0, null, true], ['nana', 'Banana Muncher', 0, null, true], ['quack', 'Rubber Duck', 0, null, true]], // true at the end = only for the makers of the game
   wrap: [['banana', 'Banana', 100], ['camo', 'Jungle camo', 150], ['gum', 'Bubblegum', 200], ['candy', 'Candy cane', 250], ['ginger', 'Gingerbread', 250], ['tiger', 'Tiger', 400], ['lava', 'Lava', 750], ['galaxy', 'Galaxy', 1000], ['gold', 'Solid gold', 2000], ['storm', 'Lightning', 1000000]],
   skin: [['zebra', 'Zebra', 200], ['leopard', 'Leopard', 300], ['tiger', 'Tiger', 400], ['rainbow', 'Rainbow', 600], ['lava', 'Lava', 900], ['galaxy', 'Galaxy', 1200], ['gold', 'Golden ape', 2500]],
   trail: [['ice', 'Ice blue', 100, [.15, .62, 1]], ['slime', 'Slime green', 100, [.25, 1, .12]], ['pink', 'Hot pink', 150, [1, .16, .62]], ['fire', 'Fire red', 200, [1, .1, .03]], ['rainbow', 'Rainbow', 500, 'rainbow']],

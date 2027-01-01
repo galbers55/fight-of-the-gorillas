@@ -27,7 +27,7 @@ export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, 
     options() { N.monster = ctx.monster(); say('o', N.mode, N.bots, N.mods, ctx.map(), N.monster); flush(); },
     go() { if (!N.host || !N.friend) return; N.round = (N.round || 0) + 1; N.monster = ctx.monster(); const duel = N.mode === 'duel' && !N.monster, side = duel ? N.round % 2 : 0; say('g', N.mode, N.bots, side, N.mods, ctx.map(), N.monster); flush(); begin(duel ? 1 - side : 0); }, // against each other: you swap sides every battle
     stop() { N.on = false; const m = N.man; N.man = null; game.side = 0; ctx.gadget(null); if (m) ctx.army.freeHuman(m); if (N.car) { N.car.far = false; N.car = null; } },
-    boot(ban) { if (!N.on) return; say('m', ban ? 1 : 0); flush(); }, nuke() { if (N.on) say('s'); }, shark(...a) { if (N.on) say('t', ...a.map(r)); }, // the makers' hammers and their nuke
+    boot(ban) { if (!N.on) return; say('m', ban ? 1 : 0); flush(); }, nuke() { if (N.on) say('s'); }, form(k, i) { if (N.on) say('Y', k, i); }, shark(...a) { if (N.on) say('t', ...a.map(r)); }, // the makers' hammers and their nuke
     quit() { if (!N.on) return; say('l'); flush(); N.stop(); },
     end() { if (N.on && N.host) { say('e', ...game.score); flush(); } N.stop(); },
     // things that happen in the battle and that the friend must know about
@@ -71,6 +71,7 @@ export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, 
     R(w, k) { if (!N.on || N.host || !game.rat) return; const m = Number.isInteger(k) && ctx.army.men[k]; if (w === 0 || w === 1 || w === 2 && m && !m.human) ctx.crowned(w, k); },
     M(x, y, z, yaw, st, sp) { if (N.on) game.rat?.remote(num(x, -3000, 9000), num(y, -40, 260), num(z, -400, 400), num(yaw, -99, 99), num(st, 0, 2) | 0, num(sp, 0, 20)); },
     G(k, move) { if (N.on && Number.isInteger(k) && ['slice', 'pull', 'rip'].includes(move)) game.rat?.remoteCatch(k, move); },
+    Y(k, i) { if (!N.on || !N.friendMaker || !N.man || fair.now() - ((N.formed ||= [-1e9, -1e9])[k ? 1 : 0]) < (k ? ctx.C.forms.quack.again : .7) * .8) return; N.formed[k ? 1 : 0] = fair.now(); game.forms?.far(k ? 1 : 0, num(i, -9, 99) | 0); },
     T(d) { if (N.on && game.rat?.mine && N.man && fair.shot(false)) game.rat.hurt(num(d, 0, 120)); },
     y() { if (N.on && N.car?.kind === 'truck' && fair.now() - (N.beep || 0) > .8) { N.beep = fair.now(); audio.horn(N.car.p); ctx.army.call(N.car); } }, // the truck's horn
     p(x, y, z, yaw, cr, fl, car, size, sv, si) { if (!N.on || !N.man) return; const v = ctx.drive.get(car); if (N.car && N.car !== v) { N.car.far = false; } if (v && v !== N.car) { if (player.ride === v) return; ctx.drive.lend(v); } N.car = v; ctx.army.remote(N.man, { x: num(x, -3000, 9000), y: num(y, -40, 260), z: num(z, -400, 400), yaw: num(yaw, -99, 99), crouch: num(cr, 0, 1), lift: 0, dead: !!(fl & 1), run: !!(fl & 2) && !v, ride: !!v && !v.K.open, seat: (q => q && q.K.seats && q === player.ride && Number.isInteger(si) && si >= 0 && si < q.K.seats.length ? [q, si] : null)(ctx.drive.get(sv)), size: N.monster ? 1 : N.mods && N.friendMaker ? num(size ?? 1, ctx.C.sizes.Small, ctx.C.sizes.Big) : 1 }); watch(x, z, fl, v); },
