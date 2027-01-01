@@ -1,4 +1,4 @@
-// Monk Money, the shop, the locker, the shop stands and the coins you can find. Money is only ever earned by playing.
+// Monk Money, the shop, the locker, and the shop stands. Money is only ever earned with knockouts.
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { pixels, canvas, toTex, noise, fbm, smooth, clamp, rng } from './util.js';
@@ -111,7 +111,7 @@ export function makeShop({ store, say, audio, onChange }) {
   return S;
 }
 
-// ---------- shop stands and coins out on the map ----------
+// ---------- shop stands out on the map ----------
 function coinTex() { const c = canvas(128), g = c.getContext('2d'); g.fillStyle = '#e0a020'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#ffcf4a'; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); g.strokeStyle = '#b87a12'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#96600c'; g.font = '900 76px Saira, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 64, 69); return toTex(c, true, false); }
 export const STANDS = [[8.5, 50, 0], [6.6, -163, -.75], [-9.5, -229, .9], [146, 24, 0], [-104, -125, 0], [...SPOT.shop], [1293, 92, .6], [773, 43, -.5], [747, -43, Math.PI - .5], [2097.2, 98.5, .5, DECK], [2102.8, -98.5, .5 + Math.PI, DECK]]; // x, z, turn: one on the beach near the boat, one by the fountain in town
 export function buildStands(scene, T, env) {
@@ -129,10 +129,4 @@ export function buildStands(scene, T, env) {
     const s = Math.sin(yaw), c = Math.cos(yaw), at = (a, q) => [x + a * c + q * s, z - a * s + q * c]; addSolid(...(([a, q]) => [a, top + .27, q])(at(0, .08)), 1.07, .28, .31, yaw, 'wood'); addSolid(...(([a, q]) => [a, top + 1, q])(at(0, -.78)), 1.1, 1, .1, yaw, 'wood');
     return { G, big, p: V(x, top + .55, z) };
   });
-}
-export function makeCoins(scene, env) { // coins to find: each one comes back after a while
-  const r = rng(404), spots = [], ok = (x, z) => { const y = groundH(x, z), q = { x, z }; if (y < .12) return null; pushOut(q, y, .45, 1.2, true); return Math.hypot(q.x - x, q.z - z) > .01 || STANDS.some(s => Math.hypot(s[0] - x, s[1] - z) < 3) ? null : y; };
-  for (const [n, x0, x1, z0, z1, lo] of [[10, -38, 38, -14, 50], [6, -45, 45, -31, -24, true], [5, -34, 34, -60, -38], [11, -34, 34, -192, -112], [8, -42, 42, -288, -220], [9, 105, 181, 32, 79], [9, -178, -94, 8, 54], [10, 100, 188, -290, -125], [10, -194, -95, -290, -125], [4, 95, 190, -100, -20], [4, -190, -95, -100, -20]]) for (let i = 0, k = 0; i < n && k < 600; k++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), y = ok(x, z); if (y === null || spots.some(s => Math.hypot(s.x - x, s.z - z) < 7) || (lo && y > groundH(x, z - 4) - .5 && k < 400)) continue; spots.push({ x, y: y + .45, z, t: 0 }); i++; }
-  const me = new THREE.InstancedMesh(new THREE.CylinderGeometry(.17, .17, .035, 26).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ map: coinTex(), envMap: env, metalness: .55, roughness: .35, emissive: 0x8a5600, emissiveIntensity: .6 }), spots.length + 80); me.frustumCulled = false; scene.add(me); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = V(0, 1, 0), s = V(1, 1, 1), p = V(); let t = 0;
-  return { spots, me, more(l) { for (const [x, y, z] of l) spots.push({ x, y: y + .45, z, t: 0 }); }, update(dt, head, feet, hands, got) { t += dt; q.setFromAxisAngle(Y, t * 2.2); let n = 0; for (const c of spots) { if (c.t > 0) { c.t -= dt; continue; } const d = Math.hypot(c.x - head.x, c.z - head.z); if (got && ((d < .75 && c.y > feet - .3 && c.y < head.y + .5) || hands.some(h => Math.hypot(h.x - c.x, h.y - c.y, h.z - c.z) < .35))) { c.t = M.coinBack; got(c); continue; } if (d > 75) continue; me.setMatrixAt(n++, m.compose(p.set(c.x, c.y + Math.sin(t * 2 + c.x) * .05, c.z), q, s)); } me.count = n; me.instanceMatrix.needsUpdate = true; } };
 }

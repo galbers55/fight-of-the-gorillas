@@ -16,12 +16,10 @@ export const CONFIG = {
   bodySeconds: 90, // how long knocked-out apes stay on the ground
   // --- Monk Money (earned by playing, never bought) ---
   money: {
-    gift: 100,            // what a new player starts with
+    gift: 0,              // what a new player starts with: nothing, you earn it with knockouts
     perKill: 10,
     streak: 5, streakBonus: 100,      // every 5 knockouts in a row without being hit out
     milestone: 50, milestoneBonus: 500, // every 50 knockouts in total
-    win: 200,             // your team wins the battle
-    coin: 10, coinBack: 120,          // each coin you find, and how many seconds until it comes back
   },
   // --- levels: you go up by knocking out Capuchins. Bigger = slower. .6 means level 5 = 10 knockouts, level 10 = 49, level 20 = 217, level 25 = 346 ---
   levelCurve: .6,

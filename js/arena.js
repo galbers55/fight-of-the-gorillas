@@ -57,6 +57,5 @@ export function buildArena(T, mats0, statue) {
   for (let i = 0; i < 16; i++) { const a = (i + .5) / 16 * 2 * PI, [x, z] = at(a, 1.545), y = face(a), g0 = Math.cos(a) > 0; put('oak', new THREE.CylinderGeometry(.07, .09, 8, 6).translate(x, TOP + 3.5, z), 0x7a5c3a); put('flag', box(1.7, 3.6, .04).translate(.95, 0, 0).applyMatrix4(xform(x, TOP + 5.6, z, 0, y, 0)), g0 ? 0x2f6bb0 : 0xb0432f, .5); }
   const before = G.children.length; b.build(G, mats, () => 0); const scan = G.children.slice(before); let hot = 0;
   const free = (u, v, w) => ell(u, v) < .86 && !used.some(q => Math.hypot(q[0] - u, q[1] - v) < q[2] + w);
-  return { G, scan, cheer(k = 1) { hot = Math.min(1.4, hot + k); }, get hot() { return hot; }, tick(dt, light) { U.t.value = (U.t.value + dt) % 6283; hot = Math.max(0, hot - dt * .42); U.cheer.value += (Math.min(1, hot) - U.cheer.value) * Math.min(1, dt * 5); },
-    coins: () => { const o = []; for (let i = 0; i < 600 && o.length < 16; i++) { const u = (r() - .5) * 76, v = (r() - .5) * 96; if (free(u, v, .8)) { o.push([CX + u, 0, v]); used.push([u, v, 5]); } } return o; } };
+  return { G, scan, cheer(k = 1) { hot = Math.min(1.4, hot + k); }, get hot() { return hot; }, tick(dt, light) { U.t.value = (U.t.value + dt) % 6283; hot = Math.max(0, hot - dt * .42); U.cheer.value += (Math.min(1, hot) - U.cheer.value) * Math.min(1, dt * 5); }, };
 }
