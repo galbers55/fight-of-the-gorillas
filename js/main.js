@@ -556,7 +556,7 @@ let spookT = 6, stormT = 9, boltT = 9; function gloomTick(dt) {
   audio.eerie(on && game.state !== 'over'); if (!on) { daylight.flash = 0; return; } boltT += dt; daylight.flash = boltT > .9 ? 0 : Math.max(0, 1 - boltT / .16) * .8 + Math.max(0, 1 - Math.abs(boltT - .34) / .3) * .45; // two soft flashes, far apart, so it never flickers fast
   if (game.paused || inLobby()) return; if ((stormT -= dt) < 0) { stormT = 22 + Math.random() * 26; boltT = 0; audio.thunder(1.2 + Math.random() * 2); } if ((spookT -= dt) < 0) { spookT = 9 + Math.random() * 14; const a = Math.random() * 6.283, r = 25 + Math.random() * 30; audio.spook(Math.random() * 3 | 0, V(player.head.x + Math.cos(a) * r, player.head.y + 3, player.head.z + Math.sin(a) * r)); }
 }
-let prev = 0, wt = 0; function tick(now) { const dt = clamp((now - prev) / 1000 || .016, .001, .05); prev = now; step(dt); renderer.render(scene, camera); }
+let prev = 0, wt = 0, oops = 0; function tick(now) { const dt = clamp((now - prev) / 1000 || .016, .001, .05); prev = now; try { step(dt); } catch (e) { if (oops++ < 20) console.error(e); } renderer.render(scene, camera); } // one mistake must never freeze the whole game: a headset stops for good when a frame fails
 function step(dt) {
   wt += dt; W.sea.time.value = wt; W.showTown(player.head, dt); W.baseTick(dt, player.head); const xr = renderer.xr.isPresenting; if (xr && vrFresh > 0 && --vrFresh === 0) { setYaw(); placeRig(); if (game.state === 'menu') toLobby(); placeBoard(); drawMenu(); }
   gloomTick(dt); daylight.set(opt.sky === 'Day' ? 0 : opt.sky === 'Night' ? .74 : game.state === 'menu' ? .1 : .1 + game.time / (C.dayMinutes * 60));
