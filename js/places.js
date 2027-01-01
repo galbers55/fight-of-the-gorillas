@@ -5,6 +5,7 @@ import { icyH, icyLand } from './icy.js';
 import { pitH, pitLand, RX, RZ } from './pit.js';
 import { seaH, seaLand, DECK } from './sea.js';
 import { RX0, HALF } from './rooms.js';
+import { VX, VHALF } from './vents.js';
 import { OX, OU, OV } from './office.js';
 import { MX, MU, MV, mansionH, poolAt } from './mansion.js';
 import { TX, SX, UX, trench, swamp, suburb } from './front.js';
@@ -20,6 +21,7 @@ export const PLACES = {
   rooms: { cx: RX0, x0: RX0 - HALF, x1: RX0 + HALF, z0: -HALF, z1: HALF, top: 2.7, h: () => 0, wet: () => false, inside: true },
   mansion: { cx: MX, x0: MX - MU - 4, x1: MX + MU + 4, z0: -MV - 4, z1: MV + 4, top: 7, h: mansionH, wet: poolAt, dive: true, inside: true },
   office: { cx: OX, x0: OX - OU - 4, x1: OX + OU + 4, z0: -OV - 4, z1: OV + 4, top: 10, h: () => 0, wet: () => false, inside: true },
+  vents: { cx: VX, x0: VX - VHALF - 5, x1: VX + VHALF + 5, z0: -VHALF - 5, z1: VHALF + 5, top: 2, h: () => 0, wet: () => false, inside: true },
   suburb: { cx: UX, x0: UX - 88, x1: UX + 88, z0: -108, z1: 108, top: 80, h: suburb.h, land: suburb.land, wet: () => false },
   ...TAGPLACES, // the three small maps of Infection Tag
 };

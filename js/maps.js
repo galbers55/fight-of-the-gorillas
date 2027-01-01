@@ -20,6 +20,7 @@ export const MAPS = {
   rooms: { name: 'The Empty Rooms', x: 5200, z: 28, yaw: 0, only: 'monster' }, // only for Monster Mode
   mansion: { name: 'The Old Mansion', x: 5600, z: 34, yaw: 0, only: 'monster' },
   office: { name: 'The Office at Night', x: 6000, z: 12, yaw: 0, only: 'monster' },
+  vents: { name: 'The Dark Vents', x: 6400, z: 0, yaw: 0, only: 'monster' }, // a new maze every match
   tagwoods: { name: 'The Old Camp', x: 4200, z: 10, yaw: 0, hidden: true, only: 'tag' }, // Infection Tag picks one of these three
   tagmetro: { name: 'Banana Street Station', x: 4500, z: 0, yaw: 0, hidden: true, only: 'tag' },
   tagrooms: { name: 'The Tiny Empty Rooms', x: 4800, z: 0, yaw: 0, hidden: true, only: 'tag' },
