@@ -16,5 +16,5 @@ export function makePing(ctx) { // ctx: scene, game, player, rat, army, net, aud
       blue.uniforms.k.value = red.uniforms.k.value = Math.min(1, (ctx.show - left) * 2.5, left * 1.6);
       if (!apes) { apes = new THREE.InstancedMesh(apeShape(0, true), blue, MAX); apes.frustumCulled = false; apes.renderOrder = 59; apes.userData.noMir = true; ctx.scene.add(apes); }
       let c = 0; const put = (o, yaw) => { if (c < MAX) { M.compose(p.copy(o), q.setFromAxisAngle(UP, yaw), one); apes.setMatrixAt(c++, M); } }; for (const m of army.prey) if (!m.dead && !m.ghostly) put(m.p, m.yaw); const man = ctx.net.on ? ctx.net.man : null; if (man && rat.who !== 'friend' && !man.dead && !man.ghostly) put(man.p, man.yaw); apes.count = c; apes.visible = c > 0; apes.instanceMatrix.needsUpdate = true;
-      const G = rat.body?.G; if (G && G !== body) dress(G); for (const s of shells) s.visible = !!G; } };
+      const G = rat.body?.G; if (G && G !== body) dress(G); for (const s of shells) s.visible = !!G && rat.vic?.t !== 'you'; } }; // not while it catches you: you would only see red
 }

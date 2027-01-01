@@ -38,4 +38,5 @@ export function makeNear(scene, groundH, splatAt, allowed) {
     if (dirty) { grass.pack(p); stones.pack(p); } } };
 }
 // The camera gets used to the light: darker when you look into the sun or the sky, brighter when you look at the ground.
-export function makeEye(renderer, base) { const d = new THREE.Vector3(); let e = base; return { update(dt, camera, on, inside, night = 0) { camera.getWorldDirection(d); const s = Math.max(0, d.dot(SUN)), to = !on ? base : inside ? base * 1.3 : base * (1.1 - Math.max(-.12, Math.min(.3, d.y * .45)) - s * s * s * .2); e += (to * (inside ? 1 : 1 + night * .75) - e) * Math.min(1, dt * 1.8); renderer.toneMappingExposure = e; } }; }
+export const gloom = { k: 0 }; // the scarecrow's lantern: 0 = normal light, 1 = pitch dark
+export function makeEye(renderer, base) { const d = new THREE.Vector3(); let e = base; return { update(dt, camera, on, inside, night = 0) { camera.getWorldDirection(d); const s = Math.max(0, d.dot(SUN)), to = !on ? base : inside ? base * 1.3 : base * (1.1 - Math.max(-.12, Math.min(.3, d.y * .45)) - s * s * s * .2); e += (to * (inside ? 1 : 1 + night * .75) - e) * Math.min(1, dt * 1.8); renderer.toneMappingExposure = e * (1 - .9 * gloom.k); } }; }

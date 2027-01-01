@@ -3,6 +3,7 @@
 // leaves ('cheese', 'whole', 'ducks' or your own function), start(o), hold(p, yaw), tick(dt), stop(), on, cur { move, t, p }, hands { L, R }, open (how far the mouth is open), near(t) (how close the monster leans in, 1 = its normal distance).
 import * as THREE from 'three';
 import { makeCheese, apeDoll } from './cheese.js';
+import { CATCH } from './catches.js';
 import { clamp, lerp, smooth } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = k => (Math.random() - .5) * k;
 // little things that fly around, fall down and stay a while
@@ -31,4 +32,4 @@ const makeQuackOff = (scene, { audio, floor }) => { const ducks = confetti(scene
     play(S, o, doll, f, a) { const t = o.t, up = smooth(.15, .75, t), shake = t > .8 && t < 1.55 ? Math.sin(t * 15) * .3 : 0; doll.visible = !o.first && t < 1.66; doll.position.copy(o.p).addScaledVector(f, .55 * up); doll.position.y += .62 * up; doll.rotation.set(.25 * up, o.yaw + shake, shake * .8); S.L.copy(o.p).addScaledVector(f, 1.3).y += .1; S.R.copy(o.p).addScaledVector(f, .3).y += .6 + .4 * up; S.open = t < .75 ? smooth(.2, .6, t) : t < 1.55 ? .25 : t < 2.3 ? 1 : 0; a.copy(o.p).addScaledVector(f, .4).y += .95;
       if (o.step === 0 && t > .75) { o.step = 1; audio.click(260, 0, 1); } if (o.step === 1 && t > 1.6) { o.step = 2; audio.quack(a); ducks.fling(a, 14, 5.5, .1); down.fling(a, 40, 6, .13); } } }); S.clear = () => { ducks.stop(); down.stop(); }; return S; };
 
-export const FINISH = { rat: makeCheese, nana: makeGulp, quack: makeQuackOff };
+export const FINISH = { rat: makeCheese, nana: makeGulp, quack: makeQuackOff, ...CATCH };

@@ -77,6 +77,8 @@ export const audio = {
     if (!ctx || (!whirr && k <= 0)) return; const t = ctx.currentTime; if (!whirr) { const g = ctx.createGain(), f = filt('bandpass', 700, 1.2), o = ctx.createOscillator(), q = ctx.createOscillator(); g.gain.value = 0; o.type = 'sawtooth'; q.type = 'triangle'; o.connect(f); q.connect(f); f.connect(g).connect(master); o.start(); q.start(); whirr = { g, f, o, q }; }
     const w = whirr; w.g.gain.setTargetAtTime(k * .16, t, .04); w.o.frequency.setTargetAtTime(60 + 260 * k, t, .05); w.q.frequency.setTargetAtTime(150 + 700 * k, t, .05); w.f.frequency.setTargetAtTime(350 + 1100 * k, t, .05); if (k <= 0) { whirr = null; w.g.gain.setTargetAtTime(0, t, .05); w.o.stop(t + .5); w.q.stop(t + .5); }
   },
+  // a few notes at a place: [wave or 'n' for noise, when, from Hz, to Hz, how long, how loud]
+  notes(p, L) { if (!ctx) return; const t = ctx.currentTime, out = place(p, 1.5); for (const [w, u, a, b, d, v] of L) w === 'n' ? burst(out, t + u, d, a, v) : tone(out, t + u, a, b, d, v, w); },
   levelUp(big) { if (!ctx) return; (big ? [523, 659, 784, 1047, 1319, 1568] : [659, 880, 1319]).forEach((f, i) => tone(master, ctx.currentTime + .15 + i * .1, f, f, i === (big ? 5 : 2) ? .6 : .16, .2, 'triangle')); },
   coin(n = 1) { if (!ctx) return; for (let i = 0; i < n; i++) { const t = ctx.currentTime + i * .11; tone(master, t, 988 + i * 160, 988 + i * 160, .08, .16, 'square'); tone(master, t + .07, 1319 + i * 210, 1319 + i * 210, .28, .14, 'square'); } },
   fanfare() { if (!ctx) return; [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(master, ctx.currentTime + [0, .2, .4, .6, .85, 1, 1.2][i], f, f, i === 6 ? 1.2 : .28, .17, 'sawtooth')); },

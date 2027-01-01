@@ -36,7 +36,11 @@ export const CONFIG = {
     // the tablet in the dark vents: look = seconds you can look at it, recharge = seconds until an empty one is full again
     // the office vents: inside = seconds until the hot steam comes, wait = seconds until you can go in again, burn = health a second that the steam takes
     // (Infection Tag has its own numbers, under `tag` below)
-    monster: { punch: { push: 3.4, dizzy: 1.6 }, tablet: { look: 10, recharge: 20 }, ping: { every: 30, show: 3 }, vent: { inside: 20, wait: 30, burn: 12 }, seconds: 240, apes: 24, size: 1.5, run: 5.3, faster: 1.25, walk: 1.5, youChance: .35, headStart: 10, health: 260, stunSeconds: 10, reach: 1.55, scare: 15, area: 44, start: { beach: [0, -150], arctic: [1300, 74], trench: [2700, 2], swamp: [3192, -4], suburbs: [3700, 12], arena: [760, 8], ocean: [2100, 30], rooms: [5200, 6, 0], mansion: [5600, 9, .3], office: [6000, 5, 0], vents: [6400, 0, 0] } }, // Monster Mode: one random player is the robot rat. faster = how much faster the rat is, youChance = how often it is you when you play alone, headStart = seconds before it wakes up, health = how much it takes before it breaks down for stunSeconds. run = how fast scared apes are, scare = how close you get before they run, area = how far they go
+    monster: { kinds: { // the monsters, best first. price = XP you need and coins it costs, speed and health = times the robot rat's, again = seconds between two uses of its item
+      diver: { price: [5000, 10000], speed: 1.22, health: 1.85, again: 8 }, arcade: { price: [4000, 8000], speed: 1.18, health: 1.65, again: 8 }, scare: { price: [3000, 6000], speed: 1.15, health: 1.5, again: 18 }, yeti: { price: [2000, 4000], speed: 1.12, health: 1.45, again: 9 },
+      spider: { price: [1500, 3000], speed: 1.1, health: 1.25, again: 9 }, mage: { price: [1000, 2000], speed: 1.07, health: 1.2, again: 9 }, jack: { price: [750, 1500], speed: 1.05, health: 1.1, again: 7 }, crow: { price: [250, 500], speed: 1.02, health: 1.05, again: 9 },
+      rat: { speed: 1, health: 1 }, banana: { speed: 1, health: 1 }, duck: { speed: 1, health: 1 } }, ratChance: .3, // ratChance = how often a computer monster is the plain robot rat
+      punch: { push: 3.4, dizzy: 1.6 }, tablet: { look: 10, recharge: 20 }, ping: { every: 30, show: 3 }, vent: { inside: 20, wait: 30, burn: 12 }, seconds: 240, apes: 24, size: 1.5, run: 5.3, faster: 1.25, walk: 1.5, youChance: .35, headStart: 10, health: 260, stunSeconds: 10, reach: 1.55, scare: 15, area: 44, start: { beach: [0, -150], arctic: [1300, 74], trench: [2700, 2], swamp: [3192, -4], suburbs: [3700, 12], arena: [760, 8], ocean: [2100, 30], rooms: [5200, 6, 0], mansion: [5600, 9, .3], office: [6000, 5, 0], vents: [6400, 0, 0] } }, // Monster Mode: one random player is the robot rat. faster = how much faster the rat is, youChance = how often it is you when you play alone, headStart = seconds before it wakes up, health = how much it takes before it breaks down for stunSeconds. run = how fast scared apes are, scare = how close you get before they run, area = how far they go
     ladder: ['tommy', 'mp40', 'ak47', 'trench', 'garand', 'mg42', 'sniper', 'luger', 'rocket', 'colt', 'knife'], perGun: 2, // Gun Game: the weapons in order, and how many knockouts you need with each
     shotHurt: 3,          // One Shot: hits on you are this many times stronger
   },
@@ -58,7 +62,7 @@ export const CONFIG = {
   // --- moving with your arms ---
   armPower: 1.5, armUp: 1.15, // bigger = every push throws you further; armUp is the same for jumping up
   armTopSpeed: 14,        // metres per second
-  armSpeeds: { Normal: .75, Fast: 1, 'Super fast': 1.3 }, armLengths: { Normal: 1, Long: 1.3, 'Very long': 1.55 }, // the two settings in the headset: both numbers above times this, and how far your hands reach
+  armSpeeds: { Normal: .75, 'A little fast': .875, Fast: 1, 'Super fast': 1.3 }, armLengths: { Normal: 1, Long: 1.3, 'Very long': 1.55 }, // the two settings in the headset: both numbers above times this, and how far your hands reach
   armFrom: [.18, .48],    // closer to your chest than the first number your hands stay where they are, from the second number on they have their full length (metres)
   armMinSpeed: .4,        // slower pushes than this don't throw you
   armMemory: .09,         // seconds of arm movement that count for your jump
@@ -66,9 +70,9 @@ export const CONFIG = {
   armGlideHand: 6,        // the same while a hand rests on the floor
   armGrab: .45, armGlideFrom: 1.2, // a hand that moves slower than this (metres per second) brakes you softly when you are faster than the second number, below that it holds you still
   armLand: .08, armKeep: .25, armBoost: 9, // running: for so many seconds a hand that just landed does not brake, how fast you lose speed while your hands swing along, and how fast a strong swing makes you faster
-  // the setting Sliding. None: a hand that rests on the floor stops you at once. swing = only a hand that swings back at least this fast (metres per second) keeps you going, land = like armLand,
-  // stop = how fast your body stops on the ground when your arms are still, or when no hand touched the ground for run seconds. A little = the numbers above
-  armSlides: { None: { swing: .9, land: .05, stop: 30, run: .45 }, 'A little': null },
+  // the setting Sliding. None: a hand grips exactly where it lands, also while you run, and your body stops as soon as it touches the floor without a hand. still = hands slower than this (metres per second) don't throw you,
+  // stop = how fast your body stops on the ground, hop = a push while you run lifts you a little (this times your speed, never more than hopMax metres per second), so that you fly to the next push instead of gliding on your chest. A little = the numbers above
+  armSlides: { None: { still: .9, stop: 45, hop: .22, hopMax: 1.35, hopFrom: 1.2 }, 'A little': null },
   armGrip: 1,             // how well a resting hand holds on to the ground (0 = not at all, 2 = sticky)
   armHold: .003,          // a hand this close to a wall still holds (metres)
   armWall: .05,           // how far a hand may drift off a wall while you climb (metres)
