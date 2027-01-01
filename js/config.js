@@ -66,6 +66,9 @@ export const CONFIG = {
   armGlideHand: 6,        // the same while a hand rests on the floor
   armGrab: .45, armGlideFrom: 1.2, // a hand that moves slower than this (metres per second) brakes you softly when you are faster than the second number, below that it holds you still
   armLand: .08, armKeep: .25, armBoost: 9, // running: for so many seconds a hand that just landed does not brake, how fast you lose speed while your hands swing along, and how fast a strong swing makes you faster
+  // the setting Sliding. None: a hand that rests on the floor stops you at once. swing = only a hand that swings back at least this fast (metres per second) keeps you going, land = like armLand,
+  // stop = how fast your body stops on the ground when your arms are still, or when no hand touched the ground for run seconds. A little = the numbers above
+  armSlides: { None: { swing: .9, land: .05, stop: 30, run: .45 }, 'A little': null },
   armGrip: 1,             // how well a resting hand holds on to the ground (0 = not at all, 2 = sticky)
   armHold: .003,          // a hand this close to a wall still holds (metres)
   armWall: .05,           // how far a hand may drift off a wall while you climb (metres)

@@ -31,6 +31,7 @@ export function makeArms(C, feel) {
     L = q.distanceTo(now); if (L > C.armLetGo && (!feel(now, 0) || L > C.armLetGo * 2)) { c.anchor = null; (c.tip ||= V()).copy(now); } }
   // What a hand on the ground does while you fly along. 1 = it rests: you slow down softly. 2 = it swings back, but slower than you already fly: you keep your speed, and a good swing adds some.
   // 3 = it just landed and still moves forward: nothing. 0 = it grips: your body moves exactly with your hand, also when you push forward to brake.
-  const glides = (c, v, dt) => { c.age = c.fresh ? 0 : (c.age || 0) + dt; const sp = Math.hypot(v.x, v.z); if (c.side || sp < C.armGlideFrom || !c.hv) return c.glide = 0; if (c.hv.length() < C.armGrab) return c.glide = 1; c.back = -(c.hv.x * v.x + c.hv.z * v.z) / sp; return c.glide = c.back > .2 && c.back < sp ? 2 : c.back <= .2 && c.age < C.armLand ? 3 : 0; };
+  // S = the numbers for no sliding (null = a little sliding): a hand that rests or barely moves always grips.
+  const glides = (c, v, dt, S) => { c.age = c.fresh ? 0 : (c.age || 0) + dt; const sp = Math.hypot(v.x, v.z); if (c.side || sp < C.armGlideFrom || !c.hv) return c.glide = 0; if (c.hv.length() < (S ? S.swing : C.armGrab)) return c.glide = S ? 0 : 1; c.back = -(c.hv.x * v.x + c.hv.z * v.z) / sp; const lo = S ? S.swing : .2; return c.glide = c.back > lo && c.back < sp ? 2 : c.back <= lo && c.age < (S ? S.land : C.armLand) ? 3 : 0; };
   return { reach, settle, glides }; }
 const clampN = L => Math.max(1, Math.min(40, Math.ceil(L / .03)));
