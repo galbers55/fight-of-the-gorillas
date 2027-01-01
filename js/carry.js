@@ -30,7 +30,7 @@ export function makeCarry({ bodies, men, S, spring, lay, fx }) {
     if (!c.ph) { const P = y => V(0, y, 0).applyMatrix4(c.mx); c.ph = { N: P(NECK), H: P(HIP), vN: V(), vH: V(), F: V(-e[8], -e[9], -e[10]).normalize(), pins: [], sc: V(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])), k: S * (set === bodies[1] ? .94 : 1), acc: V(), wv: 0, still: 0, air: 0 }; }
     c.ph.still = 0; c.t = CONFIG.bodySeconds; return c.ph;
   }
-  function grab(hit, pos, quat) { const ph = wake(hit.c), pin = { ...hit, p: pos.clone(), q: quat.clone(), off: 0, fl: ph.F.clone().applyQuaternion(quat.clone().invert()) }; ph.pins.push(pin); const c = hit.c; c.turn = (Math.random() < .5 ? -1 : 1) * (.6 + Math.random() * .6); for (const A of c.arms) { A.a = Math.random() * 2.3 - 1.1; A.b = clamp(A.a + Math.random() * 3 - 1.5, -1.3, 1.4); } return pin; }
+  function grab(hit, pos, quat) { const ph = wake(hit.c), pin = { ...hit, p: pos.clone(), q: quat.clone(), off: 0, fl: ph.F.clone().applyQuaternion(quat.clone().invert()) }; ph.pins.push(pin); ph.mine = ph.fresh = true; ph.far = null; const c = hit.c; c.turn = (Math.random() < .5 ? -1 : 1) * (.6 + Math.random() * .6); for (const A of c.arms) { A.a = Math.random() * 2.3 - 1.1; A.b = clamp(A.a + Math.random() * 3 - 1.5, -1.3, 1.4); } return pin; }
   function release(pin, v) { const ph = pin.c.ph; if (!ph) return; ph.pins = ph.pins.filter(x => x !== pin); ph.still = 0; if (ph.pins.length) return; for (const u of [ph.vN, ph.vH]) { if (v) u.lerp(v, .95); u.clampLength(0, 10); } pin.c.t = CONFIG.bodySeconds; }
   function frame(ph) { Y.copy(ph.N).sub(ph.H).normalize(); Z.copy(ph.F).addScaledVector(Y, -ph.F.dot(Y)); if (Z.lengthSq() < 1e-4) Z.set(Y.y, -Y.x, .01).addScaledVector(Y, -(Y.y * Y.x - Y.x * Y.y + .01 * Y.z)); ph.F.copy(Z.normalize()); Z.negate(); X.crossVectors(Y, Z); }
   function solve(ph, h) {
@@ -43,10 +43,13 @@ export function makeCarry({ bodies, men, S, spring, lay, fx }) {
     }
     for (const [p, o, v, bit] of [[ph.N, oN, ph.vN, 1], [ph.H, oH, ph.vH, 2]]) { v.copy(p).sub(o).divideScalar(h).clampLength(0, 14); if (ph.hit & bit) { const s = Math.exp(-7 * h); v.x *= s; v.z *= s; v.y = Math.min(v.y, .6); } }
   }
+  // my friend moves this body
+  function remote(id, N, H, F, grab) { for (const set of bodies) for (const c of set.list) if (c.id === id) { if (c.ph?.pins.length) { if (!grab) return; c.ph.pins = []; } const ph = c.ph || wake(c); ph.mine = false; ph.far = { N, H, F, t: .6 }; return; } }
+  const moving = () => { const L = []; for (const set of bodies) for (const c of set.list) if (c.ph?.mine) L.push(c); return L; };
   function update(dt) {
     for (const set of bodies) for (const c of set.list) { const ph = c.ph; if (!ph) continue; if (ph.pins.length) c.t = CONFIG.bodySeconds; const v0 = O.copy(ph.vN).add(ph.vH).multiplyScalar(.5).clone(), fall = Math.min(ph.vN.y, ph.vH.y);
       for (const n of ph.pins) { a.copy(n.fl).applyQuaternion(n.q); ph.F.lerp(a, Math.min(1, dt * 8 / ph.pins.length)); } if (ph.hit === 3) { frame(ph); ph.F.lerp(a.set(0, ph.F.y < 0 ? -1 : 1, 0), Math.min(1, dt * 6)); } ph.F.normalize();
-      const steps = Math.max(1, Math.ceil(dt / .012)); let hit = 0; for (let i = 0; i < steps; i++) { solve(ph, dt / steps); hit |= ph.hit; }
+      const steps = Math.max(1, Math.ceil(dt / .012)); let hit = 0; for (let i = 0; i < steps; i++) { solve(ph, dt / steps); hit |= ph.hit; } if (ph.far) { const k = 1 - Math.exp(-dt * 14); ph.N.copy(ph.oN.lerp(ph.far.N, k)); ph.H.copy(ph.oH.lerp(ph.far.H, k)); ph.F.lerp(ph.far.F, k).normalize(); ph.vN.set(0, 0, 0); ph.vH.set(0, 0, 0); ph.still = 0; if ((ph.far.t -= dt) < 0) ph.far = null; }
       if (!hit) ph.air += dt; else { if (ph.air > .12 && fall < -2) { audio.impact(ph.H, 'dirt'); ph.wv -= 3; if (ph.H.y > .1) fx.impact(a.copy(ph.H).setY(ph.H.y - R * ph.k), 'dirt'); } ph.air = 0; }
       const dv = a.copy(ph.vN).add(ph.vH).multiplyScalar(.5).sub(v0); ph.acc.lerp(b.copy(dv).divideScalar(dt).clampLength(0, 30), Math.min(1, dt * 14)); frame(ph); mt.makeBasis(X, Y, Z); q.setFromRotationMatrix(mt); qi.copy(q).invert();
       ph.wv += (-c.wob * 210 - ph.wv * 5.5) * dt - clamp(dv.dot(Y), -2, 2) * .5; c.wob = clamp(c.wob + ph.wv * dt, -.34, .34); ph.sc.lerp(a.copy(one).multiplyScalar(ph.k), Math.min(1, dt * 6)); O.copy(ph.H).addScaledVector(Y, -HIP * ph.k); c.mx.compose(O, q, ph.sc);
@@ -58,5 +61,5 @@ export function makeCarry({ bodies, men, S, spring, lay, fx }) {
       a.copy(ph.N).add(ph.H).multiplyScalar(.5); c.x = a.x; c.z = a.z; c.y = floorAt(a.x, a.z, a.y - R * ph.k);
       if (ph.pins.length || !hit || !ph.rest || ph.rest.distanceToSquared(a) > .0036) { ph.still = 0; (ph.rest ||= V()).copy(a); } else if ((ph.still += dt) > 1.6) { c.ph = null; c.wob = 0; } }
   }
-  return { near, grab, release, update };
+  return { near, grab, release, update, remote, moving };
 }

@@ -517,26 +517,27 @@ function rackUpdate() {
 }
 
 // ---------- picking up fallen apes ----------
-let nearHelp = 0; const deskC = { carry: null, v: V() }, letGo = (c, v) => { if (!c.carry) return; army.carry.release(c.carry, v); c.carry = null; };
+let nearHelp = 0; const deskC = { carry: null, v: V() }, letGo = (c, v) => { if (!c.carry) return; (c.carry.lo ? rat.left : army.carry).release(c.carry, v); c.carry = null; };
 // Hold the grip on your gun hand and the gun waits on your back, so that hand can run, climb and grab. Let go and the gun is back.
 function gripHand() { const c = renderer.xr.isPresenting ? byHand(opt.left ? 'left' : 'right') : null, ok = c && game.live && !player.dead && !player.ride && !player.sit && player.mg < 0;
   if (player.tuck) { if (!ok || !held(c, 1)) { player.tuck = false; if (player.ride) player.wasSlung = false; else player.slung = false; if (c) { c.anchor = null; if (ok) { buzz(c, .3, 25); audio.click(900, 0, .3); } } look.trig = look.noFire = true; } return; }
   if (ok && c.gripPress && !c.slungNow && !player.slung && !player.held && !player.holdMag && !player.cocking) { player.tuck = player.slung = true; buzz(c, .4, 30); audio.click(600, 0, .3); } }
 function carryUpdate() {
   gripHand();
-  const xr = renderer.xr.isPresenting, off = game.state !== 'play' || player.dead > 0 || player.mg >= 0 || !!player.ride, all = [...ctrl, deskC];
+  const xr = renderer.xr.isPresenting, off = game.state !== 'play' || player.dead > 0 || !!player.out || player.mg >= 0 || !!player.ride, all = [...ctrl, deskC];
   for (const c of all) { const n = c.carry; if (n && (off || !n.c.ph || !n.c.ph.pins.includes(n) || xr === (c === deskC))) letGo(c); }
   if (off || game.paused) { if (xr) for (const c of ctrl) if (c.carry && !held(c, 1)) letGo(c); return; }
   if (xr) for (const c of ctrl) { if (!c.src) { letGo(c); continue; } const gunArm = c.src.handedness === (opt.left ? 'left' : 'right');
     if (c.carry) { c.carry.p.copy(c.pos); c.carry.q.copy(c.q); if (!held(c, 1)) letGo(c, tmp.copy(c.v).multiplyScalar(1.6).add(player.gv || ORI)); else if (c.carry.off > .8) { letGo(c); buzz(c, .6, 60); } continue; }
     if (gunArm ? !player.slung || c.slungNow : player.held || player.holdMag || player.cocking) { c.slungNow = false; c.near = null; continue; }
-    const h = army.carry.near(c.pos); if (h && !c.near) { buzz(c, .15, 20); if (nearHelp < 3 && toastT <= 0) { nearHelp++; say('Squeeze your grip to pick up the ape', 2.2); } } c.near = h;
-    if (h && c.gripPress) { c.anchor = null; c.carry = army.carry.grab(h, c.pos, c.q); buzz(c, .7, 50); audio.step(false); } }
+    const h = rat.on ? rat.mayLift(c) ? rat.left.near(c.pos) : null : army.carry.near(c.pos); if (h && !c.near) { buzz(c, .15, 20); if (nearHelp < 3 && toastT <= 0) { nearHelp++; say('Squeeze your grip to pick up the ape', 2.2); } } c.near = h;
+    if (h && c.gripPress) { c.anchor = null; c.carry = (h.lo ? rat.left : army.carry).grab(h, c.pos, c.q); buzz(c, .7, 50); audio.step(false); } }
   else if (deskC.carry) { const n = deskC.carry; camera.getWorldDirection(tmp); n.p.lerp(tmp.multiplyScalar(.95).add(player.head).add(tmp2.set(-Math.cos(look.yaw) * .3, .2, Math.sin(look.yaw) * .3)), .16); n.q.setFromAxisAngle(UP, look.yaw); if (n.off > 1.2) letGo(deskC); }
 }
 function deskGrab() { // keyboard: F picks up the closest body, F again throws it
-  if (renderer.xr.isPresenting || player.dead || player.mg >= 0) return; if (deskC.carry) { camera.getWorldDirection(tmp); letGo(deskC, tmp.multiplyScalar(7.5).add(player.gv || ORI).add(tmp2.set(0, 2.6, 0))); return; }
+  if (renderer.xr.isPresenting || player.dead || player.out || player.mg >= 0) return; if (deskC.carry) { camera.getWorldDirection(tmp); letGo(deskC, tmp.multiplyScalar(7.5).add(player.gv || ORI).add(tmp2.set(0, 2.6, 0))); return; }
   let best = null, bd = 2.4; camera.getWorldDirection(tmp); for (const s of army.bodies) for (const c of s.list) { const dx = c.x - player.head.x, dz = c.z - player.head.z, d = Math.hypot(dx, dz) + Math.abs(c.y - player.pos.y) * .7 - (dx * tmp.x + dz * tmp.z) * .3; if (d < bd) { bd = d; best = c; } }
+  if (rat.on) { const h = rat.busy ? null : rat.left.near(tmp2.copy(player.pos).addScaledVector(tmp.setY(0).normalize(), .7).setY(player.pos.y + .2), 1.5); if (h) { deskC.carry = rat.left.grab(h, tmp2.copy(h.lo.p).setY(h.lo.p.y + .3), qa); audio.step(false); } else say('No ape close enough to pick up', 1.2); return; }
   if (best) { deskC.carry = army.carry.grab({ c: best, arm: -1, u: .95, ox: 0, oz: 0 }, tmp2.set(0, .8, 0).applyMatrix4(best.mx), qa.setFromAxisAngle(UP, look.yaw)); deskC.carry.fl.set(.5, 0, 1).normalize(); audio.step(false); } else say('No ape close enough to pick up', 1.2);
 }
 

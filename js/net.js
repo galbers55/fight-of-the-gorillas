@@ -19,7 +19,7 @@ async function p2p(code, on) {
 }
 
 export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, hurtMe, credit, startMatch, endMatch, toMenu, redraw, me(), gun(), yaw(), friendLook(l)
-  const { game, player, fx, audio, V } = ctx, a = V(), b = V(); let link = null, out = [], t = 0, tMen = 0, tClock = 0, quiet = 0, tries = 0, mic = null; const el = document.createElement('audio'); el.autoplay = true;
+  const { game, player, fx, audio, V } = ctx, a = V(), b = V(); let link = null, out = [], t = 0, tBody = 0, tMen = 0, tClock = 0, quiet = 0, tries = 0, mic = null; const el = document.createElement('audio'); el.autoplay = true;
   const N = { state: 'off', code: '', host: false, friend: null, mode: 'team', bots: true, mods: true, friendMaker: false, blocked: 0, on: false, note: '', man: null, mic: false, heard: false, abc: '',
     get puppet() { return N.on && !N.host; }, // the friend's device runs the computer soldiers for us
     get here() { return !!N.friend; },
@@ -43,6 +43,7 @@ export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, 
       if (!link || !N.friend) return; if ((quiet += dt) > 4 && N.on && N.man && !N.man.dead) N.man.to && (N.man.to.run = false); t += dt; if (t < RATE) return; t %= RATE; if ((tLook += RATE) > .25) { tLook = 0; const l = ctx.me(), s = JSON.stringify(l); if (s !== told) { told = s; say('i', l); } }
       if (N.on) { const o = player.out?.at, p = o || ctx.body(), v = player.ride, fl = player.fly; if (fl) say('r', fl.kind === 'rc' ? 1 : 2, r(fl.p.x), r(fl.p.y), r(fl.p.z), r(fl.yaw), r(fl.tilt)); say('p', r(p.x), r(o ? o.y : ctx.feet()), r(p.z), r(o ? o.yaw : ctx.yaw()), r(ctx.squat()), (player.dead || o ? 1 : 0) | (player.moving ? 2 : 0), v ? v.id : -1, r(player.size), player.sit ? player.sit.v.id : -1, player.sit ? player.sit.i : 0); if (ctx.drive.honked) { ctx.drive.honked = false; say('y'); } if (v) say('v', r(v.p.x), r(v.p.y), r(v.p.z), r(v.yaw), r(v.pitch), r(v.roll), r(v.ty || 0), r(v.tp || 0));
         if (N.host) { if ((tMen += RATE) > .066 && game.bots) { tMen = 0; link.men(ctx.army.pack()); } if ((tClock += RATE) > .25) { tClock = 0; say('c', r(game.time), ...game.score); } } }
+      if (N.on && (tBody += RATE) > .09) { tBody = 0; for (const b of game.rat?.on ? game.rat.left.moving : []) { say('B', 0, b.id, ...xyz(b.p), r(b.q.x), r(b.q.y), r(b.q.z), r(b.q.w), b.fresh ? 1 : 0); b.fresh = false; } for (const c of ctx.army.carry.moving()) { const h = c.ph; say('B', 1, c.id, ...xyz(h.N), ...xyz(h.H), ...xyz(h.F), h.fresh ? 1 : 0); h.fresh = false; } }
       flush(); } };
   const r = v => Math.round(v * 1000) / 1000, xyz = p => [r(p.x), r(p.y), r(p.z)], say = (...m) => { if (N.friend || m[0] === 'h') out.push(m); }, flush = () => { if (link && out.length) { link.send(out); out = []; } };
   function begin(side) { if (N.on) N.stop(); N.on = true; fair.reset(); game.side = side; ctx.startMatch(); const team = N.mode === 'duel' && !N.monster && !N.tag ? 1 - side : 0; N.man = ctx.army.addHuman(team, N.friend.name); ctx.dress(N.friend, N.man); }
@@ -73,6 +74,7 @@ export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, 
     t(k, ...a) { if (!N.on || !N.man) return; if (N.host) { if (k === 0 && fair.now() - (N.fed ?? -1e9) > 30) { N.fed = fair.now(); ctx.shark(0, N.man.team); } } else if (k === 2) ctx.shark(2); else if (k === 1) ctx.shark(1, num(a[0], -3000, 3000), num(a[1], -60, 20), num(a[2], -400, 400), num(a[3], -99, 99), num(a[4], -2, 2), num(a[5], 0, 1)); }, // the megalodon: my friend called it, where it is, it got me
     I(...l) { if (N.puppet && N.tag && l.length === 6) ctx.tag.hear(l.map(v => num(v, -2, 65535) | 0)); },
     J(k) { if (N.on && N.host && N.tag && Number.isInteger(k)) ctx.tag.claim(k); },
+    B(k, id, ...l) { if (!N.on || !Number.isInteger(id)) return; const p = vec(V(), l[0], l[1], l[2]); if (k === 0 && l.length === 8) { const [x, y, z, w] = l.slice(3, 7).map(v => num(v, -1, 1)), L = Math.hypot(x, y, z, w); if (L > .5) game.rat?.left.remote(id, p, { x: x / L, y: y / L, z: z / L, w: w / L }, !!l[7]); } else if (k === 1 && l.length === 10) ctx.army.carry.remote(id, p, vec(V(), l[3], l[4], l[5]), vec(V(), l[6], l[7], l[8], 2), !!l[9]); }, // my friend picked up a body
     R(w, k) { if (!N.on || N.host || !game.rat) return; const m = Number.isInteger(k) && ctx.army.men[k]; if (w === 0 || w === 1 || w === 2 && m && !m.human) ctx.crowned(w, k); },
     M(x, y, z, yaw, st, sp) { if (N.on) game.rat?.remote(num(x, -3000, 9000), num(y, -40, 260), num(z, -400, 400), num(yaw, -99, 99), num(st, 0, 2) | 0, num(sp, 0, 20)); },
     C(x, y, z, yaw) { if (N.on && game.mode === 'monster') ctx.ghost()?.at(num(x, -3000, 9000), num(y, -40, 260), num(z, -400, 400), num(yaw, -99, 99)); },
