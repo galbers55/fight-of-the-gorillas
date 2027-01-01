@@ -24,7 +24,7 @@ export function buildLobby(scene, mats, maps, pics, soonPic) {
   // lamps
   for (const [x, z] of lamps) { put('rust', new THREE.CylinderGeometry(.02, .02, 1.3, 6).translate(x, H - .85, z), 0x3a3a34); put('rust', new THREE.CylinderGeometry(.1, .44, .3, 18, 1, true).translate(x, H - 1.55, z), 0x5c6b4c); }
   // a rug, crates, barrels, sandbag sofas and a round table with a map of the world
-  put('cloth', box(8, .02, 4.6, 0, .012, 1.2), 0x7d2f28, .5); put('cloth', box(7.3, .024, 3.9, 0, .013, 1.2), 0xa88f5e, .5); put('cloth', box(6.9, .028, 3.5, 0, .014, 1.2), 0x7d2f28, .5);
+  put('cloth', box(8, .02, 4.6, 0, .006, 1.2), 0x7d2f28, .5); put('cloth', box(7.3, .02, 3.9, 0, .014, 1.2), 0xa88f5e, .5); put('cloth', box(6.9, .02, 3.5, 0, .022, 1.2), 0x7d2f28, .5);
   for (const [x, z, s, y] of [[-11.3, -7.2, 1.1, 0], [-10.1, -7.4, .9, 0], [-11.1, -7.2, .8, 1.1], [-9.7, 7.3, 1.1, 0], [-8.5, 7.5, .85, 0]]) B('boards', s, s, s, x, y + s / 2, z, 0xb08a58, .6);
   for (const [x, z] of [[-11.8, 7.7], [-11.1, 7.8], [-12, -5.7]]) { put('rust', new THREE.CylinderGeometry(.34, .34, .95, 16).translate(x, .48, z), 0x7f9068, .6); solid(x, .48, z, .32, .48, .32, 'metal'); }
   const bag = (x, y, z, yaw) => put('cloth', new THREE.SphereGeometry(.32, 9, 6).scale(1, .4, .6).rotateY(yaw).translate(x, y, z), 0xa39470, 1.6);
