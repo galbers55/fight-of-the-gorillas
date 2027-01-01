@@ -1,0 +1,2 @@
+import http from 'http';import fs from 'fs';import path from 'path';const R='/root/vr/game'.replace('/root',process.env.HOME);const T={'.html':'text/html','.js':'text/javascript','.txt':'text/plain','.jpg':'image/jpeg'};
+http.createServer((q,s)=>{const p=path.join(R,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(p,(e,d)=>{s.writeHead(e?404:200,{'content-type':T[path.extname(p)]||'application/octet-stream','cache-control':'no-store'});s.end(d||'')})}).listen(8123);
