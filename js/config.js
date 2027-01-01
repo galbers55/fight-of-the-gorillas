@@ -23,6 +23,12 @@ export const CONFIG = {
   },
   // --- levels: you go up by knocking out Capuchins. Bigger = slower. .6 means level 5 = 10 knockouts, level 10 = 49, level 20 = 217, level 25 = 346 ---
   levelCurve: .6,
+  // --- game modes (the boards on the right wall of the lobby) ---
+  modes: {
+    monster: { seconds: 240, apes: 24, size: 1.5, run: 5.3, walk: 1.5, scare: 15, area: 44, start: { beach: [0, -150], arctic: [1300, 74], arena: [760, 8], ocean: [2100, 30] } }, // run = how fast scared apes are, scare = how close you get before they run, area = how far they go
+    ladder: ['tommy', 'mp40', 'ak47', 'trench', 'garand', 'mg42', 'sniper', 'luger', 'rocket', 'colt', 'knife'], perGun: 2, // Gun Game: the weapons in order, and how many knockouts you need with each
+    shotHurt: 3,          // One Shot: hits on you are this many times stronger
+  },
   // --- day and night: how many minutes one whole day and night takes ---
   dayMinutes: 10,
   // --- moving with your arms ---
