@@ -1,6 +1,6 @@
 // Things that lie around: chairs, tables, ottomans, toys, boxes, old televisions... Each one stands on the floor or is thrown on a pile.
 import * as THREE from 'three';
-const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), Y = (r0, r1, h, n = 12) => new THREE.CylinderGeometry(r0, r1, h, n), O = (r, a = 10, b = 7) => new THREE.SphereGeometry(r, a, b), PI = Math.PI;
+const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), Y = (r0, r1, h, n = 12) => new THREE.CylinderGeometry(r0, r1, h, Math.max(5, Math.round(n * .7))), O = (r, a = 10, b = 7) => new THREE.SphereGeometry(r, Math.max(5, Math.round(a * .72)), Math.max(4, Math.round(b * .72))), PI = Math.PI;
 const TOY = [0xf04438, 0x3f86f0, 0xffd030, 0x4cc862, 0xff8a30, 0xb266d8, 0xff9ab8], CLOTH = [0xb04038, 0x4a7a94, 0x8a9a54, 0xc89a3c, 0x7a5284, 0xd0bc94], WOOD = [0xb07040, 0x8a5a34, 0xd09a5c, 0x6a4c38];
 // kind, radius it needs on the floor, height
 export const KINDS = [['chair', .32, 1], ['chair', .32, 1], ['fallen', .5, .5], ['table', .62, .8], ['ottoman', .34, .45], ['ottoman', .34, .45], ['bear', .22, .5], ['ball', .2, .36], ['blocks', .3, .5], ['duck', .2, .3], ['truck', .28, .3], ['rings', .16, .35], ['house', .32, .6], ['boxes', .42, .9], ['boxes', .42, .9], ['tv', .36, .6], ['plant', .28, 1.2], ['cone', .2, .55], ['lamp', .22, 1.5], ['cabinet', .34, 1.2], ['mattress', .9, .3], ['ladder', .36, 1.7], ['fan', .22, 1.1], ['bucket', .2, .35], ['sofa', .85, .8], ['horse', .42, .8], ['papers', .3, .02], ['phone', .15, .1]].map(([k, r, h]) => ({ k, r, h }));

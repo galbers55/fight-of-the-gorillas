@@ -78,7 +78,7 @@ export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, 
     C(x, y, z, yaw) { if (N.on && game.mode === 'monster') ctx.ghost()?.at(num(x, -3000, 9000), num(y, -40, 260), num(z, -400, 400), num(yaw, -99, 99)); },
     N() { if (N.on && N.puppet && game.rules) { game.rules.nextMe = true; ctx.redraw(); } },
     J(k, x, z) { const R = game.rat; if (!N.on || !R?.on || R.who !== 'friend' || !Number.isInteger(k) || !(Math.hypot(x, z) < 1.5)) return; if (k === -2) R.pushed(-1, x, z); else if (k >= 0) R.pushed(k, x, z); },
-    G(k, move) { if (N.on && Number.isInteger(k) && ['slice', 'pull', 'rip'].includes(move)) game.rat?.remoteCatch(k, move); },
+    G(k, move) { if (N.on && Number.isInteger(k) && typeof move === 'string' && /^[a-z]{2,10}$/.test(move)) game.rat?.remoteCatch(k, move); },
     Y(k, i) { if (!N.on || !N.friendMaker || !N.man || fair.now() - ((N.formed ||= [-1e9, -1e9])[k ? 1 : 0]) < (k ? ctx.C.forms.quack.again : .7) * .8) return; N.formed[k ? 1 : 0] = fair.now(); game.forms?.far(k ? 1 : 0, num(i, -9, 99) | 0); },
     T(d) { if (N.on && game.rat?.mine && N.man && fair.shot(false)) game.rat.hurt(num(d, 0, 120)); },
     y() { if (N.on && N.car?.kind === 'truck' && fair.now() - (N.beep || 0) > .8) { N.beep = fair.now(); audio.horn(N.car.p); ctx.army.call(N.car); } }, // the truck's horn

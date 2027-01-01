@@ -49,6 +49,7 @@ export const CONFIG = {
       pick3: { name: 'Gold pickaxe', price: 3000, hits: 2, gets: 3, color: 0xe0a62c, text: 'Breaks rocks in 2 hits. You get 3 pieces.' },
     },
     ores: { iron: { name: 'Iron', price: 8, often: 40, color: 0xc08a6a }, silver: { name: 'Silver', price: 15, often: 28, color: 0xd6e2ec }, gold: { name: 'Gold', price: 30, often: 18, color: 0xffc22e }, ruby: { name: 'Ruby', price: 70, often: 10, color: 0xff3350 }, diamond: { name: 'Diamond', price: 160, often: 4, color: 0x7df0ff } }, // often = bigger is more common
+    xp: .5,                    // the machine in the mine also gives XP: this much for every coin an ore is worth
     back: 90, swing: 1.8,      // seconds until a broken rock is back, and how fast you must swing in the headset
     spots: { dday: [[8, -36, 36, -14, 48], [3, -34, 34, -60, -38], [7, -34, 34, -192, -112], [5, -40, 40, -285, -222], [5, 105, 181, 32, 79]], trench: [[12, 2630, 2770, -30, 30], [8, 2630, 2770, 62, 92]], swamp: [[16, 3132, 3268, -70, 76]], suburb: [[16, 3620, 3780, -76, 84]], arctic: [[10, 1262, 1338, 30, 125], [12, 1180, 1420, -130, 130]], arena: [[10, 728, 792, -42, 42]], ocean: [[18, 2040, 2160, -95, 95]] }, // how many rocks, and where (x from, x to, z from, z to)
   },
