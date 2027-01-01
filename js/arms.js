@@ -29,7 +29,8 @@ export function makeArms(C, feel) {
   function settle(c, now, both) { if (!c.anchor) return; const q = c.anchor; if (c.glide) { a.set(now.x, Math.max(now.y, q.y - .05), now.z); const t = feel(a, 0); if (t && t.y > a.y) a.y = t.y + .0005; q.copy(a); return; } d.subVectors(now, q); let L = d.length(); if (L < 1e-4) return; let s = both ? L * C.armSlide : 0; if (L > C.armSlip) s = Math.max(s, L - C.armSlip);
     if (s > 0) { a.copy(q).addScaledVector(d, s / L); let t = feel(a, 0); if (t && t.y > a.y && t.y - a.y < .3) { a.y = t.y + .0005; t = feel(a, 0); } if (!t) q.copy(a); }
     L = q.distanceTo(now); if (L > C.armLetGo && (!feel(now, 0) || L > C.armLetGo * 2)) { c.anchor = null; (c.tip ||= V()).copy(now); } }
-  // A hand that only rests on the ground while you fly along does not stop you: it glides over the floor with you. As soon as you pull or push with it, it grips.
-  const glides = (c, v) => c.glide = !c.side && Math.hypot(v.x, v.z) > C.armGlideFrom && !!c.hv && c.hv.length() < C.armGrab;
+  // What a hand on the ground does while you fly along. 1 = it rests: you slow down softly. 2 = it swings back, but slower than you already fly: you keep your speed, and a good swing adds some.
+  // 3 = it just landed and still moves forward: nothing. 0 = it grips: your body moves exactly with your hand, also when you push forward to brake.
+  const glides = (c, v, dt) => { c.age = c.fresh ? 0 : (c.age || 0) + dt; const sp = Math.hypot(v.x, v.z); if (c.side || sp < C.armGlideFrom || !c.hv) return c.glide = 0; if (c.hv.length() < C.armGrab) return c.glide = 1; c.back = -(c.hv.x * v.x + c.hv.z * v.z) / sp; return c.glide = c.back > .2 && c.back < sp ? 2 : c.back <= .2 && c.age < C.armLand ? 3 : 0; };
   return { reach, settle, glides }; }
 const clampN = L => Math.max(1, Math.min(40, Math.ceil(L / .03)));

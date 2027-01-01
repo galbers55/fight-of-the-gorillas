@@ -56,13 +56,16 @@ export const CONFIG = {
   // --- day and night: how many minutes one whole day and night takes ---
   dayMinutes: 10,
   // --- moving with your arms ---
-  armPower: 1.2,          // bigger = every push throws you further
-  armTopSpeed: 8.5,       // metres per second
+  armPower: 1.5, armUp: 1.15, // bigger = every push throws you further; armUp is the same for jumping up
+  armTopSpeed: 14,        // metres per second
+  armSpeeds: { Normal: .75, Fast: 1, 'Super fast': 1.3 }, armLengths: { Normal: 1, Long: 1.3, 'Very long': 1.55 }, // the two settings in the headset: both numbers above times this, and how far your hands reach
+  armFrom: [.18, .48],    // closer to your chest than the first number your hands stay where they are, from the second number on they have their full length (metres)
   armMinSpeed: .4,        // slower pushes than this don't throw you
   armMemory: .09,         // seconds of arm movement that count for your jump
-  armGlide: .35,          // how fast you slow down when you slide over the ground on your chest (0 = like ice)
-  armGlideHand: 1.1,      // the same while a hand rests on the floor
-  armGrab: .75, armGlideFrom: 1, // a hand that moves slower than this (metres per second) glides along when you are faster than the second number
+  armGlide: 2.2,          // how fast you slow down when you slide over the ground on your chest (0 = like ice)
+  armGlideHand: 6,        // the same while a hand rests on the floor
+  armGrab: .45, armGlideFrom: 1.2, // a hand that moves slower than this (metres per second) brakes you softly when you are faster than the second number, below that it holds you still
+  armLand: .08, armKeep: .25, armBoost: 9, // running: for so many seconds a hand that just landed does not brake, how fast you lose speed while your hands swing along, and how fast a strong swing makes you faster
   armGrip: 1,             // how well a resting hand holds on to the ground (0 = not at all, 2 = sticky)
   armHold: .003,          // a hand this close to a wall still holds (metres)
   armWall: .05,           // how far a hand may drift off a wall while you climb (metres)
