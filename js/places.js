@@ -18,7 +18,7 @@ export const PLACES = {
   ocean: { cx: 2100, x0: 1862, x1: 2338, z0: -238, z1: 238, top: 90, h: seaH, land: seaLand, wet: () => true, dive: true }, // dive: you can swim and shoot under water
   trench: { cx: TX, x0: TX - 81, x1: TX + 81, z0: -108, z1: 108, top: 80, h: trench.h, land: trench.land, dig: trench.dig, wet: () => false },
   swamp: { cx: SX, x0: SX - 81, x1: SX + 81, z0: -108, z1: 108, top: 80, h: swamp.h, land: swamp.land, wet: () => true },
-  rooms: { cx: RX0, x0: RX0 - HALF - 4, x1: RX0 + HALF + 4, z0: -HALF - 4, z1: HALF + 4, top: 2.7, h: () => 0, wet: () => false, inside: true },
+  rooms: { cx: RX0, x0: RX0 - HALF - 4, x1: RX0 + HALF + 4, z0: -HALF - 4, z1: HALF + 4, top: 9.9, h: () => 0, wet: () => false, inside: true },
   mansion: { cx: MX, x0: MX - MU - 4, x1: MX + MU + 4, z0: -MV - 4, z1: MV + 4, top: 7, h: mansionH, wet: poolAt, dive: true, inside: true },
   office: { cx: OX, x0: OX - OU - 4, x1: OX + OU + 4, z0: -OV - 4, z1: OV + 4, top: 10, h: () => 0, wet: () => false, inside: true },
   vents: { cx: VX, x0: VX - VHALF - 5, x1: VX + VHALF + 5, z0: -VHALF - 5, z1: VHALF + 5, top: 2, h: () => 0, wet: () => false, inside: true },
