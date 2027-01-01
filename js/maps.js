@@ -17,6 +17,7 @@ export const MAPS = {
   swamp2: { name: 'The Swamp, other side', x: 3200, z: -95, yaw: Math.PI, hidden: true },
   suburbs: { name: 'The Suburbs', x: 3700, z: 98, yaw: 0, duel: 'suburbs2' }, // streets, houses and gardens
   suburbs2: { name: 'The Suburbs, other side', x: 3700, z: -98, yaw: Math.PI, hidden: true },
+  rooms: { name: 'The Empty Rooms', x: 5200, z: 28, yaw: 0, only: 'monster' }, // only for Monster Mode
   hill: { name: 'The hill', x: 13.5, z: -97, yaw: Math.PI, hidden: true }, // where the Capuchin player starts when two friends fight each other
   lobby: { name: 'Lobby', x: SPOT.camp[0], z: SPOT.camp[1], sx: SPOT.spawn[0], sz: SPOT.spawn[1], yaw: 0, hidden: true }, // where you start and pick a map
 }; // to add a map: a name, a start place (x, z), which way you face, a picture tex/map_<key>.jpg and its fairness in townAim (config.js)
@@ -26,7 +27,7 @@ export function makeCamp(scene, mats) { // two board walls that hold the weapons
   b.build(g, mats); g.traverse(m => { m.castShadow = false; }); g.visible = false; scene.add(g);
   let on = 'beach'; const camp = { g,
     has: (x, z) => on !== 'beach' && Math.abs(x - g.position.x) < 1.6 && Math.abs(z - g.position.z) < 2.6,
-    use(map) { on = map; const M = MAPS[map]; g.visible = map !== 'beach' && map !== 'lobby'; g.position.set(M.x, (M.y ?? groundH(M.x, M.z)) + .02, M.z); g.updateMatrixWorld(true);
+    use(map) { on = map; const M = MAPS[map]; g.visible = map !== 'beach' && map !== 'lobby' && !M.only; g.position.set(M.x, (M.y ?? groundH(M.x, M.z)) + .02, M.z); g.updateMatrixWorld(true);
       if (g.visible && !solids[map]) solids[map] = [-1, 1].map(s => addSolid(M.x + s * 1.54, g.position.y + .7, M.z - .25, .07, .75, 2, 0, 'wood')); for (const k in solids) for (const s of solids[k]) s.off = k !== map; } };
   return camp;
 }

@@ -3,6 +3,7 @@
 import { icyH, icyLand } from './icy.js';
 import { pitH, pitLand, RX, RZ } from './pit.js';
 import { seaH, seaLand, DECK } from './sea.js';
+import { RX0, HALF } from './rooms.js';
 import { TX, SX, UX, trench, swamp, suburb } from './front.js';
 export const PLACES = {
   dday: { x0: -208, x1: 208, z0: -306, z1: 112, top: 90, wet: (x, z) => z > 58 },
@@ -12,6 +13,7 @@ export const PLACES = {
   ocean: { cx: 2100, x0: 1862, x1: 2338, z0: -238, z1: 238, top: 90, h: seaH, land: seaLand, wet: () => true, dive: true }, // dive: you can swim and shoot under water
   trench: { cx: TX, x0: TX - 81, x1: TX + 81, z0: -108, z1: 108, top: 80, h: trench.h, land: trench.land, dig: trench.dig, wet: () => false },
   swamp: { cx: SX, x0: SX - 81, x1: SX + 81, z0: -108, z1: 108, top: 80, h: swamp.h, land: swamp.land, wet: () => true },
+  rooms: { cx: RX0, x0: RX0 - HALF, x1: RX0 + HALF, z0: -HALF, z1: HALF, top: 2.7, h: () => 0, wet: () => false, inside: true },
   suburb: { cx: UX, x0: UX - 88, x1: UX + 88, z0: -108, z1: 108, top: 80, h: suburb.h, land: suburb.land, wet: () => false },
 };
 // nuke bunkers near the start places: x, z, which way the door looks. zero = where the nuke lands (z)
