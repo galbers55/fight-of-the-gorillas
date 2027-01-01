@@ -35,6 +35,7 @@ export function makeAnnex(ctx) {
   // E on the computer. true = used
   S.use = () => { if (skate.on) { skate.drop(); return true; } return hang.hold ? hang.use() : false; }; S.use2 = () => hang.use();
   S.drive = dt => skate.tick(dt, S.on);
+  let fb = null; skate.board = K.G; S.palBoard = l => { if (!l) { if (fb) fb.visible = false; return; } if (!fb) { fb = K.G.clone(); ctx.scene.add(fb); } fb.visible = true; fb.position.set(l[0], l[1], l[2]); if (Math.hypot(l[3], l[4], l[5], l[6]) > .5) fb.quaternion.set(l[3], l[4], l[5], l[6]).normalize(); };
   // from the lobby you only see a side room through its door. Is that door in front of you (with plenty to spare on both sides)?
   const fw = new THREE.Vector3(), door = d => { const x = player.head.x - LX + 12.5, z = player.head.z; if (x < .9) return true; ctx.camera.getWorldDirection(fw); if (Math.abs(fw.y) > .7) return true; const a = Math.atan2(fw.z, -fw.x), lo = Math.atan2(d[0] - z, x), hi = Math.atan2(d[1] - z, x), q = Math.atan2(Math.sin(a - (lo + hi) / 2), Math.cos(a - (lo + hi) / 2)); return Math.abs(q) < (hi - lo) / 2 + 1.02; };
   const back = d => { const x = player.head.x - LX, z = 8.5 - player.head.z; if (z < .9) return true; ctx.camera.getWorldDirection(fw); if (Math.abs(fw.y) > .7) return true; const a = Math.atan2(fw.x, fw.z), lo = Math.atan2(d[0] - x, z), hi = Math.atan2(d[1] - x, z), q = Math.atan2(Math.sin(a - (lo + hi) / 2), Math.cos(a - (lo + hi) / 2)); return Math.abs(q) < (hi - lo) / 2 + 1.02; }; // the door to the mine
