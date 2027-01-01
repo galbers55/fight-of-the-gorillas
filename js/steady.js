@@ -1,0 +1,11 @@
+// Keeps far places steady in the headset. The maps stand in a long row, some of them thousands of metres away from the middle of the world. A graphics chip counts
+// with only about 7 digits, so out there every wall would shake by up to a millimetre when you move your head, and differently for each eye. Walls close together then cut through each other.
+// The fix: the points of a shape are counted from the middle of its own map, and only the whole shape is moved out there (that sum is done by the computer, with 16 digits).
+import * as THREE from 'three';
+const done = new WeakMap(), c = new THREE.Vector3();
+export function steady(G, cx) { if (!G || Math.abs(cx) < 300) return; G.updateMatrixWorld(true); let n = 0;
+  G.traverse(m => { const g = m.geometry, p = g?.attributes?.position; if (!p || m.isInstancedMesh || m.isSkinnedMesh || p.isInterleavedBufferAttribute || g.isInstancedBufferGeometry || m.material?.isShaderMaterial) return; if (m.userData.steady === g) return;
+    let k = done.get(p); if (k === undefined) { if (!p.count) return; if (!g.boundingSphere) g.computeBoundingSphere(); k = Math.abs(g.boundingSphere.center.x) > 300 ? cx : 0; done.set(p, k); if (k) { const a = p.array; for (let i = 0; i < a.length; i += p.itemSize) a[i] -= k; p.needsUpdate = true; } } if (!k) return;
+    g.computeBoundingSphere(); if (g.boundingBox) g.computeBoundingBox(); m.position.add(c.set(k, 0, 0).multiply(m.scale).applyQuaternion(m.quaternion)); m.updateMatrix(); m.updateMatrixWorld(true); m.userData.steady = g; n++; }); return n; }
+// the same for things that are drawn many times at once (soldiers, trees, lamps): first take away where you are, then turn
+{ const S = THREE.ShaderChunk, a = '#ifdef USE_INSTANCING\n\tmvPosition = instanceMatrix * mvPosition;\n#endif', b = 'mvPosition = modelViewMatrix * mvPosition;'; if (S.project_vertex.includes(a) && S.project_vertex.includes(b)) S.project_vertex = S.project_vertex.replace(a, '').replace(b, '#ifdef USE_INSTANCING\n\tmvPosition = vec4( mat3( viewMatrix ) * ( mat3( modelMatrix ) * ( mat3( instanceMatrix ) * mvPosition.xyz ) + ( ( modelMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ) ).xyz - cameraPosition ) ), 1.0 );\n#else\n\tmvPosition = modelViewMatrix * mvPosition;\n#endif'); else console.warn('steady: the shader looks different in this version of three.js'); }

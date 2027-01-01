@@ -55,10 +55,18 @@ export const CONFIG = {
   // --- day and night: how many minutes one whole day and night takes ---
   dayMinutes: 10,
   // --- moving with your arms ---
-  armPower: 1.1,          // bigger = every push throws you further
-  armTopSpeed: 6.5,       // metres per second
+  armPower: 1.2,          // bigger = every push throws you further
+  armTopSpeed: 8.5,       // metres per second
   armMinSpeed: .4,        // slower pushes than this don't throw you
   armMemory: .09,         // seconds of arm movement that count for your jump
+  armGlide: .35,          // how fast you slow down when you slide over the ground on your chest (0 = like ice)
+  armGlideHand: 1.1,      // the same while a hand rests on the floor
+  armGrab: .75, armGlideFrom: 1, // a hand that moves slower than this (metres per second) glides along when you are faster than the second number
+  armGrip: 1,             // how well a resting hand holds on to the ground (0 = not at all, 2 = sticky)
+  armHold: .003,          // a hand this close to a wall still holds (metres)
+  armWall: .05,           // how far a hand may drift off a wall while you climb (metres)
+  armSlide: .03,          // how much both hands slip when they pull against each other
+  armSlip: .3, armLetGo: .6, // a hand that stays this far behind you slips along, and lets go when it is really stuck (metres)
   armReach: 1.5,          // how far your arms can reach, in metres
   armSwim: 3.4,           // how hard you pull through the water
   gravity: 9.8,
