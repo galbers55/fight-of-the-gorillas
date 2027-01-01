@@ -35,7 +35,7 @@ export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, 
     hit(dmg, head, d) { say('x', r(dmg), head ? 1 : 0, r(d.x), r(d.z)); }, botHit(k, dmg, head, d) { say('b', k, r(dmg), head ? 1 : 0, r(d.x), r(d.y || 0), r(d.z)); }, died(by) { say('d', by ? 1 : 0); }, harm(v, d, end) { say('j', v.id, r(d), end ? 1 : 0); }, crash(v, p) { say('w', v.id, ...xyz(p)); }, spawn(kind, x, z, yaw, id) { say('n', kind, r(x), r(z), r(yaw), id); }, unspawn() { say('u'); }, beam(p, q) { if (N.on) say('z', ...xyz(p), ...xyz(q)); },
     // Monster Mode: who the rat is (0 = the player who made the room, 1 = the other one, 2 = a computer ape), where it is, whom it caught, and shots at it
     tagState(l) { if (N.on) say('I', ...l); }, tagClaim(k) { if (N.on) say('J', k); }, // Infection Tag: who is lava, and: I touched this one
-    ratIs(w, k) { N.ratWas = ['R', w, k]; if (N.on) say('R', w, k); }, ratAt(p, yaw, st, sp) { if (N.on) say('M', ...xyz(p), r(yaw), st, r(sp)); }, ratCatch(k, move) { if (N.on) say('G', k, move); }, ratHit(d) { if (N.on) say('T', r(d)); },
+    ratIs(w, k) { N.ratWas = ['R', w, k]; if (N.on) say('R', w, k); }, ratAt(p, yaw, st, sp) { if (N.on) say('M', ...xyz(p), r(yaw), st, r(sp)); }, ratCatch(k, move) { if (N.on) say('G', k, move); }, ratHit(d) { if (N.on) say('T', r(d)); }, nextRat() { if (N.on) say('N'); }, ratPunch(k, x, z) { if (N.on) say('J', k, r(x), r(z)); },
     shot(p, v, o) { if (!N.on || o.ghost || (!o.mine && N.puppet)) return; const sp = o.mine ? player.ride ? { tank: 'rocket', jet: 'rocket', heli: 'lmg', jeep: 'lmg', boat: 'lmg', ski: 'lmg', plane: 'lmg', whirl: 'lmg', sub: 'rocket' }[player.ride.kind] : ctx.gun() : o.dmg >= 15 ? 'lmg' : o.dmg <= 5 ? 'smg' : 'rifle'; say('f', ...xyz(p), ...xyz(v), sp, o.blast || 0, o.mine ? 0 : o.dmg, o.team, o.life || 2.2); },
     gadgetEnd(p, boom) { say('r', 0, ...xyz(p), boom ? 1 : 0); },
     update(dt) {
@@ -74,6 +74,8 @@ export function makeNet(ctx) { // ctx: game, player, army, drive, fx, audio, V, 
     J(k) { if (N.on && N.host && N.tag && Number.isInteger(k)) ctx.tag.claim(k); },
     R(w, k) { if (!N.on || N.host || !game.rat) return; const m = Number.isInteger(k) && ctx.army.men[k]; if (w === 0 || w === 1 || w === 2 && m && !m.human) ctx.crowned(w, k); },
     M(x, y, z, yaw, st, sp) { if (N.on) game.rat?.remote(num(x, -3000, 9000), num(y, -40, 260), num(z, -400, 400), num(yaw, -99, 99), num(st, 0, 2) | 0, num(sp, 0, 20)); },
+    N() { if (N.on && N.puppet && game.rules) { game.rules.nextMe = true; ctx.redraw(); } },
+    J(k, x, z) { const R = game.rat; if (!N.on || !R?.on || R.who !== 'friend' || !Number.isInteger(k) || !(Math.hypot(x, z) < 1.5)) return; if (k === -2) R.pushed(-1, x, z); else if (k >= 0) R.pushed(k, x, z); },
     G(k, move) { if (N.on && Number.isInteger(k) && ['slice', 'pull', 'rip'].includes(move)) game.rat?.remoteCatch(k, move); },
     Y(k, i) { if (!N.on || !N.friendMaker || !N.man || fair.now() - ((N.formed ||= [-1e9, -1e9])[k ? 1 : 0]) < (k ? ctx.C.forms.quack.again : .7) * .8) return; N.formed[k ? 1 : 0] = fair.now(); game.forms?.far(k ? 1 : 0, num(i, -9, 99) | 0); },
     T(d) { if (N.on && game.rat?.mine && N.man && fair.shot(false)) game.rat.hurt(num(d, 0, 120)); },

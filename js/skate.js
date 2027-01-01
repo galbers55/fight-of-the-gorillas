@@ -38,6 +38,7 @@ export function makeSkate({ A, player, ctrl, camera, keys, look, xr, held, audio
   // true = the board moves you now, so the normal walking and arm moving stays off
   S.tick = (dt, on) => { if (!S.on) return false; if (!on || roomAt(player.pos.x, player.pos.z) === 'park') { S.drop(); return false; } const c = S.hand, VR = xr(); if (c) { if (!c.src || !held(c, 1)) { S.drop(); return false; } const low = c.pos.y - gh(c.pos.x, c.pos.z); if (!S.ride && low < .36) { S.ride = air = true; v.copy(player.vel).setY(Math.min(0, player.vel.y)); audio.step(false); } else if (S.ride && low > .66 && !air && !rail) { S.ride = false; player.vel.copy(v); } } else if (!S.ride) S.ride = air = true;
     if (!S.ride) { A.G.position.copy(c.pos); A.G.quaternion.copy(c.q); return false; }
+    for (const q of ctrl) q.anchor = q.tip = null; /* the board carries you: a hand must not stay behind on the spot it touched */
     const p = player.pos, size = player.size; if (VR) { camera.getWorldPosition(t); p.x = t.x; p.z = t.z; } let g = gh(p.x, p.z), y = p.y - RIDE.high; if (y < g) y = g; camera.getWorldDirection(f); f.y = 0; f.normalize(); let sp = Math.hypot(v.x, v.z);
     // steer: your direction slowly turns to where you look
     if (!rail && !air && sp > .4) { const a = Math.atan2(v.x, v.z), b = Math.atan2(f.x, f.z), d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); if (Math.abs(d) < 1.7) { const k = a + clamp(d, -1, 1) * Math.min(1, dt * 2.1); v.x = Math.sin(k) * sp; v.z = Math.cos(k) * sp; } }

@@ -5,9 +5,16 @@ import { canvas, toTex } from './util.js';
 import { LX } from './siderooms.js';
 const PI = Math.PI, SOUND = { brick: 'brick', boards: 'wood', wood: 'wood', cloth: 'dirt', rust: 'metal', paint: 'metal' };
 export const bx = (w, h, d, x = 0, y = 0, z = 0, cut = 0) => new THREE.BoxGeometry(w, h, d, ...(cut ? [w, h, d].map(v => Math.max(1, Math.min(24, Math.round(v / cut)))) : [])).translate(x, y, z);
+// Two boxes with a side in exactly the same spot flicker, because the headset can't tell which one is in front. So every new box looks at all the
+// boxes before it, in every room, and moves such a side by a few millimetres: a small piece comes forward, a big one goes back.
+const BOXES = [[-12.9, -12.5, 0, 5.2, -8.9, 8.9], [12.5, 12.9, 0, 5.2, -8.9, 8.9], [-12.9, 12.9, 0, 5.2, 8.5, 8.9], [-12.9, 12.9, 0, 5.2, -8.9, -8.5]], GAP = .007, NEAR = .0055; // the first four = the walls of the lobby
+function apart(g) { const p = g.attributes.position, n = g.attributes.normal; if (!n || p.count < 24) return; const P = p.array, N = n.array, b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; for (let i = 0; i < P.length; i++) { const a = i % 3; if (P[i] < b[a * 2]) b[a * 2] = P[i]; if (P[i] > b[a * 2 + 1]) b[a * 2 + 1] = P[i]; }
+  for (let i = 0; i < P.length; i += 3) { const a = Math.abs(N[i]) > .999 ? 0 : Math.abs(N[i + 1]) > .999 ? 1 : Math.abs(N[i + 2]) > .999 ? 2 : -1; if (a < 0 || Math.abs(P[i + a] - b[a * 2 + (N[i + a] > 0 ? 1 : 0)]) > 1e-4) return; } // not a straight box
+  const old = b.slice(); for (let f = 0; f < 6; f++) { const a = f >> 1, s = f & 1 ? 1 : -1, u = (a + 1) % 3 * 2, v = (a + 2) % 3 * 2, size = (b[u + 1] - b[u]) * (b[v + 1] - b[v]), own = [], hit = at => { let big = 0; for (const o of BOXES) if (Math.abs(o[f] - at) < NEAR && Math.min(o[u + 1], b[u + 1]) - Math.max(o[u], b[u]) > .004 && Math.min(o[v + 1], b[v + 1]) - Math.max(o[v], b[v]) > .004) big = Math.max(big, (o[u + 1] - o[u]) * (o[v + 1] - o[v])); return big; }; const big = hit(old[f]); if (!big) continue; const way = size <= big ? s : -s; for (const k of [1, 2, 3, -1, 4, -2, 5]) if (!hit(old[f] + way * GAP * k)) { b[f] = old[f] + way * GAP * k; break; } }
+  if (b.some((q, i) => q !== old[i])) for (let i = 0; i < P.length; i++) { const a = i % 3; if (Math.abs(P[i] - old[a * 2]) < 1e-5) P[i] = b[a * 2]; else if (Math.abs(P[i] - old[a * 2 + 1]) < 1e-5) P[i] = b[a * 2 + 1]; } BOXES.push(b); }
 export class Room {
   constructor(scene, mats, lamps, high, warm = 15) { this.G = new THREE.Group(); this.G.position.x = LX; this.G.visible = false; scene.add(this.G); this.mats = mats; this.lamps = lamps; this.high = high; this.warm = warm; this.b = new Batch(); this.signs = []; }
-  put(mat, g, col = 0xffffff, uv = .5) { this.b.add(mat, g, null, uv, col); return this; }
+  put(mat, g, col = 0xffffff, uv = .5) { apart(g); this.b.add(mat, g, null, uv, col); return this; }
   solid(x, y, z, hx, hy, hz, mat = 'concrete', yaw = 0, opt) { return addSolid(LX + x, y, z, hx, hy, hz, yaw, mat, opt); }
   // a box you see and can touch
   B(mat, w, h, d, x, y, z, col, uv, hard = true) { this.put(mat, bx(w, h, d, x, y, z, 1.6), col, uv); if (hard) this.solid(x, y, z, w / 2, h / 2, d / 2, SOUND[mat] || 'concrete'); return this; }
