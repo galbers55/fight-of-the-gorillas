@@ -5,10 +5,10 @@ import { clamp } from './util.js';
 export const MODES = {
   battle: { name: 'Team Battle', text: ['Your team against', 'the Capuchins'], map: 'beach' },
   monster: { name: 'You Are the Monster', text: ['Catch all the apes you', 'can in 4 minutes'], map: 'town' },
-  guns: { name: 'Gun Game', text: ['Knockouts give you', 'the next weapon'], map: 'arena' },
-  shot: { name: 'One Shot', text: ['One hit knocks out.', 'You are weaker too'], map: 'arctic' },
+  guns: { name: 'Gun Game', text: ['Knockouts give you', 'the next weapon'], map: 'trench' },
+  shot: { name: 'One Shot', text: ['One hit knocks out.', 'You are weaker too'], map: 'swamp' },
   life: { name: 'One Life', text: ['How many can you get', 'before they get you?'], map: 'base' },
-  explore: { name: 'Explore', text: ['No enemies.', 'Just look around'], map: 'ocean' },
+  explore: { name: 'Explore', text: ['No enemies.', 'Just look around'], map: 'suburbs' },
 };
 // the picture on a board: a dark map photo with a drawing on it
 export function modeArt(k, g, x, y, w, h, photo) {

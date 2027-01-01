@@ -6,7 +6,7 @@ import { ageAll, groundMark, rocky, edgeOf } from './age.js';
 import { makeTracks } from './tracks.js';
 import { townH, roadAt, nearHole, inTownArea, inBase, buildTown } from './town.js';
 import { buildBase } from './base.js';
-import { placeAt } from './places.js';
+import { placeAt, deep } from './places.js';
 import { wildH, wildRoad, RUNWAY, EDGE } from './lands.js';
 import { buildWilds } from './wilds.js';
 
@@ -27,11 +27,13 @@ const craters = [];
 for (let i = 0; i < 46; i++) craters.push([R() * 124 - 62, R() * 84 - 26, 1.3 + R() * 2.4, .4 + R() * .55]);
 for (let i = 0; i < 12; i++) craters.push([R() * 110 - 55, -36 - R() * 20, 1.4 + R() * 1.6, .5 + R() * .4]);
 export function trenchDist(x, z) {
+  if (x > 400) return placeAt(x).dig?.(x, z).d ?? 99;
   if (z > -31 || z < -81) return 99; let m = 99;
   for (const s of segs) { const dx = s[2] - s[0], dz = s[3] - s[1], t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(x - s[0] - dx * t, z - s[1] - dz * t); if (d < m) m = d; } return m;
 }
 // nearest spot on a trench's centre line, and which way that trench runs
 export function nearTrench(x, z) {
+  if (x > 400) { const q = placeAt(x).dig?.(x, z); return q && q.d < 99 ? q : null; }
   let m = 99, r = null; for (const s of segs) { const dx = s[2] - s[0], dz = s[3] - s[1], L = Math.hypot(dx, dz), t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (L * L), 0, 1), cx = s[0] + dx * t, cz = s[1] + dz * t, d = Math.hypot(x - cx, z - cz); if (d < m) { m = d; r = { d, cx, cz, ux: dx / L, uz: dz / L }; } } return r;
 }
 export function groundH(x, z) {
@@ -92,7 +94,7 @@ export function hitStep(a, b, enemy) {
   let best = null, bt = 1.0001, side = -1, who = null; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
   const test = s => { if (s.off || (s.cover && !enemy)) return; const px = a.x - s.x, pz = a.z - s.z, o = [px * s.c - pz * s.s, a.y - s.y, px * s.s + pz * s.c], d = [dx * s.c - dz * s.s, dy, dx * s.s + dz * s.c], h = [s.hx, s.hy, s.hz]; let t0 = 0, t1 = bt, ax = -1; for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) { if (Math.abs(o[i]) > h[i]) return; } else { let u = (-h[i] - o[i]) / d[i], v = (h[i] - o[i]) / d[i]; if (u > v) [u, v] = [v, u]; if (u > t0) { t0 = u; ax = i; } if (v < t1) t1 = v; if (t0 > t1) return; } } if (t0 < bt) { bt = t0; best = s.mat; side = ax; who = s; } };
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / CS)); let last = null; for (let i = 0; i <= n; i++) { const c = near(a.x + dx * i / n, a.z + dz * i / n); if (c !== last) { last = c; for (const s of c) test(s); } }
-  const m = 4; for (let i = 1; i <= m; i++) { const t = i / m; if (t > bt + .25) break; const x = a.x + dx * t, y = a.y + dy * t, z = a.z + dz * t, g = groundH(x, z); if (g < 0 && y < 0 && !(x > 1800)) { if (t < bt) { bt = t; best = 'water'; } break; } if (y < g) { if (t - .5 / m < bt) { bt = t - .5 / m; best = 'dirt'; } break; } }
+  const m = 4; for (let i = 1; i <= m; i++) { const t = i / m; if (t > bt + .25) break; const x = a.x + dx * t, y = a.y + dy * t, z = a.z + dz * t, g = groundH(x, z); if (g < 0 && y < 0 && !deep(x)) { if (t < bt) { bt = t; best = 'water'; } break; } if (y < g) { if (t - .5 / m < bt) { bt = t - .5 / m; best = 'dirt'; } break; } }
   if (!best) return null; const r = { t: Math.max(0, bt), mat: best };
   if (who && side >= 0 && side !== 1 && who.hy > .3 && best === who.mat) { r.top = who.y + who.hy; r.low = who.y - who.hy; r.wide = side === 0 ? who.hz : who.hx; r.along = side === 0 ? [who.s, who.c] : [who.c, -who.s]; r.mid = side === 0 ? (a.x + dx * bt - who.x) * who.s + (a.z + dz * bt - who.z) * who.c : (a.x + dx * bt - who.x) * who.c - (a.z + dz * bt - who.z) * who.s; const l = side === 0 ? [dx * who.c - dz * who.s, 0] : [0, dx * who.s + dz * who.c], k = side === 0 ? -Math.sign(l[0]) : -Math.sign(l[1]); r.nx = side === 0 ? k * who.c : k * who.s; r.nz = side === 0 ? -k * who.s : k * who.c; } // which way the wall faces, for bullet holes
   return r;
@@ -264,7 +266,7 @@ export function buildWorld(scene, T) {
   // rocks and pebbles on the bank
   { let rockM; const rockAt = (det, n0, n1) => { const rk = mergeVertices(new THREE.IcosahedronGeometry(.33, det).deleteAttribute('uv').deleteAttribute('normal'), 1e-3), p = rk.attributes.position; for (let i = 0; i < p.count; i++) { const k = .7 + noise(p.getX(i) * 6 + 9, p.getY(i) * 6 + p.getZ(i) * 5 + 9) * .5 + (det ? noise(p.getX(i) * 15 + 30, p.getY(i) * 13 + p.getZ(i) * 14 + 30) * .22 - .06 : 0); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .65, p.getZ(i) * k); } rk.computeVertexNormals(); const im = new THREE.InstancedMesh(prep(rk, 1), rockM ||= rocky(mats.concrete.clone(), T), n1 - n0), c = new THREE.Color(); for (let i = n0; i < n1; i++) { const bank = i < 300, x = (R() - .5) * 136, z = bank ? -29.5 + (R() + R() - 1) * 4 : 58 - R() * 80, s = bank ? .25 + R() * .7 : .3 + R() * R() * 2; im.setMatrixAt(i - n0, xform(x, groundH(x, z) + .02, z, R(), R() * 6, R(), s)); im.setColorAt(i - n0, c.setHSL(.09, .08, .5 + R() * .4)); } im.receiveShadow = true; scene.add(im); beachOnly.push(im); }; rockAt(1, 0, 300); rockAt(2, 300, 380); }
 
-  buildWilds(scene, { Batch, box, xform, prep, addSolid, nearSolids: near, loft, groundH, mats, wall, rubble, plane, W, T, groundMat: W.groundMat, splatAt, flora: { ...W.flora, bag: W.bagGeo }, setBatch: (b, r) => { B = b || mainB; R = r || mainR; } });
+  buildWilds(scene, W.kit = { Batch, box, xform, prep, addSolid, nearSolids: near, loft, groundH, mats, wall, rubble, plane, W, T, groundMat: W.groundMat, splatAt, flora: { ...W.flora, bag: W.bagGeo }, setBatch: (b, r) => { B = b || mainB; R = r || mainR; } });
   B.build(scene, mats, groundH); { let n = 0, tiny = null, wasHi = false; W.showAll = () => { n = 0; W.town.visible = true; for (const o of beachOnly) o.visible = true; if (tiny) for (const q of tiny) q.visible = true; wasHi = false; W.wildAll(); }; W.showTown = (p, dt = 0) => { if (p.x > 400) return; W.showWilds(p, dt); const out = Math.abs(p.x) > 94 && p.y < 34; if (n < 3) n++; else { W.town.visible = (p.z < -58 || p.y > 20) && !out; if (!tiny) { tiny = []; scene.traverse(q => { if (q.isInstancedMesh && q.count > 500) tiny.push(q); }); } const hi = p.y - groundH(p.x, p.z) > 24 || Math.abs(p.x) > 118; if (hi !== wasHi) { wasHi = hi; for (const q of tiny) q.visible = !hi; } const b = !(p.z < -112 && p.y < 26.5 && (Math.abs(p.x) < 62 || p.z < -170)); for (const o of beachOnly) o.visible = b; } }; } W.smokes.push({ p: V(47, 6, -36), s: 1.6 });
   // boat sides you can't walk through (they move with the boat)
   W.setBoat = (z, ramp) => { boat.z = z; boat.ramp = ramp; };

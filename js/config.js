@@ -26,7 +26,7 @@ export const CONFIG = {
   levelCurve: .6,
   // --- game modes (the boards on the right wall of the lobby) ---
   modes: {
-    monster: { seconds: 240, apes: 24, size: 1.5, run: 5.3, walk: 1.5, scare: 15, area: 44, start: { beach: [0, -150], arctic: [1300, 74], arena: [760, 8], ocean: [2100, 30] } }, // run = how fast scared apes are, scare = how close you get before they run, area = how far they go
+    monster: { seconds: 240, apes: 24, size: 1.5, run: 5.3, walk: 1.5, scare: 15, area: 44, start: { beach: [0, -150], arctic: [1300, 74], trench: [2700, 2], swamp: [3192, -4], suburbs: [3700, 12], arena: [760, 8], ocean: [2100, 30] } }, // run = how fast scared apes are, scare = how close you get before they run, area = how far they go
     ladder: ['tommy', 'mp40', 'ak47', 'trench', 'garand', 'mg42', 'sniper', 'luger', 'rocket', 'colt', 'knife'], perGun: 2, // Gun Game: the weapons in order, and how many knockouts you need with each
     shotHurt: 3,          // One Shot: hits on you are this many times stronger
   },
@@ -40,7 +40,7 @@ export const CONFIG = {
     },
     ores: { iron: { name: 'Iron', price: 8, often: 40, color: 0xc08a6a }, silver: { name: 'Silver', price: 15, often: 28, color: 0xd6e2ec }, gold: { name: 'Gold', price: 30, often: 18, color: 0xffc22e }, ruby: { name: 'Ruby', price: 70, often: 10, color: 0xff3350 }, diamond: { name: 'Diamond', price: 160, often: 4, color: 0x7df0ff } }, // often = bigger is more common
     back: 90, swing: 1.8,      // seconds until a broken rock is back, and how fast you must swing in the headset
-    spots: { dday: [[8, -36, 36, -14, 48], [3, -34, 34, -60, -38], [7, -34, 34, -192, -112], [5, -40, 40, -285, -222], [5, 105, 181, 32, 79]], arctic: [[10, 1262, 1338, 30, 125], [12, 1180, 1420, -130, 130]], arena: [[10, 728, 792, -42, 42]], ocean: [[18, 2040, 2160, -95, 95]] }, // how many rocks, and where (x from, x to, z from, z to)
+    spots: { dday: [[8, -36, 36, -14, 48], [3, -34, 34, -60, -38], [7, -34, 34, -192, -112], [5, -40, 40, -285, -222], [5, 105, 181, 32, 79]], trench: [[12, 2630, 2770, -30, 30], [8, 2630, 2770, 62, 92]], swamp: [[16, 3132, 3268, -70, 76]], suburb: [[16, 3620, 3780, -76, 84]], arctic: [[10, 1262, 1338, 30, 125], [12, 1180, 1420, -130, 130]], arena: [[10, 728, 792, -42, 42]], ocean: [[18, 2040, 2160, -95, 95]] }, // how many rocks, and where (x from, x to, z from, z to)
   },
   // --- day and night: how many minutes one whole day and night takes ---
   dayMinutes: 10,
@@ -83,7 +83,7 @@ export const CONFIG = {
   },
   shark: { streak: 50, seconds: 40 }, // the megalodon of Atlantis: how many in a row, how long it hunts
   nuke: { seconds: 30, again: 300, high: 310 }, // countdown, seconds until the chicken works again, how high the cloud gets (metres)
-  townAim: { base: [1.1, .6], wild: [1, .8], arena: [1.15, .62] }, // the same inside the Capuchin base: [Gorillas, Capuchins]; a new map gets its own line here
+  townAim: { base: [1.1, .6], wild: [1, .8], arena: [1.15, .62], trench: [1, .8], swamp: [1, .8], suburb: [1, .8] }, // the same inside the Capuchin base: [Gorillas, Capuchins]; a new map gets its own line here
   botVsBotAim: [0.62, 1],   // smaller = straighter shooting
   botBulletSpeed: 110,    // slow enough that you can see them coming
   botGuns: { rifle: 10, smg: 5, mg: 15 },   // damage per body hit

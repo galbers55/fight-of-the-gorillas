@@ -1,6 +1,6 @@
 // The spawn mod: put a tank, helicopter, jet, truck or something to hide behind right in front of you.
 import * as THREE from 'three';
-import { placeAt } from './places.js';
+import { placeAt, deep } from './places.js';
 import { groundH, floorH, pushOut, dropSolid } from './world.js';
 const S = Math.PI;
 const sea = (name, far, x, z, deep = 1) => ({ name, far, deep, spots: [[-x, -z], [x, -z], [-x, z], [x, z], [0, 0]] }); // deep = how much water it needs
@@ -9,7 +9,7 @@ export const SPAWN = {
   tank: { name: 'Tank', far: 6.5, spots: [[-1.4, -2.5], [1.4, -2.5], [-1.4, 2.5], [1.4, 2.5], [0, 0]] }, heli: { name: 'Helicopter', far: 8, spots: [[0, -2.7], [0, 2], [0, 6.5], [-2.5, 0], [2.5, 0], [0, 0]] }, jet: { name: 'Jet', far: 10.5, spots: [[0, -6.5], [0, -3], [0, 0], [0, 6], [-4.5, 3], [4.5, 3]] },
   jeep: { name: 'Jeep', far: 4.5, spots: [[-.7, -1.6], [.7, -1.6], [-.7, 1.6], [.7, 1.6], [0, 0]] }, truck: { name: 'Truck', far: 6.5, spots: [[-1, -3], [1, -3], [-1, 2.8], [1, 2.8], [0, 0]] }, barricade: { name: 'Barricade', far: 3, spots: [[0, 0]] }, sandbags: { name: 'Sandbags', far: 2.6, spots: [[-1.2, 0], [0, 0], [1.2, 0]] }, crate: { name: 'Crate', far: 2.6, spots: [[0, 0]] }, barrel: { name: 'Barrel', far: 2.4, spots: [[0, 0]] },
 };
-export const spawnable = x => Object.keys(SPAWN).filter(k => x > 1800 ? !['tank', 'heli', 'jet', 'truck'].includes(k) : !SPAWN[k].deep); // what the mod menu shows here
+export const spawnable = x => Object.keys(SPAWN).filter(k => deep(x) ? !['tank', 'heli', 'jet', 'truck'].includes(k) : !SPAWN[k].deep); // what the mod menu shows here
 const CARS = ['boat', 'ski', 'sub', 'plane', 'whirl', 'tank', 'heli', 'jet', 'jeep', 'truck'], MOST = { car: 6, prop: 14 }, isCar = k => CARS.includes(k);
 
 export function makeSpawner(scene, W, drive, fx, audio) {

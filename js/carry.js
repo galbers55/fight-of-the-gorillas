@@ -4,13 +4,14 @@ import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { clamp } from './util.js';
 import { groundH, floorH, pushOut, inBoat } from './world.js';
+import { deep } from './places.js';
 import { standH } from './shape.js';
 import { audio } from './audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), HIP = .1, NECK = .8, R = .29, REACH = .2, ARM = .63;
 export function makeCarry({ bodies, men, S, spring, lay, fx }) {
   const inv = new THREE.Matrix4(), lp = V(), a = V(), b = V(), c3 = V(), X = V(), Y = V(), Z = V(), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), qi = new THREE.Quaternion(), O = V(), sh = V(), g = V(), one = V(1, 1, 1);
-  const floorAt = (x, z, y) => inBoat(x, z) ? .26 : Math.max(x > 1800 ? -99 : -.3, standH(x, z, y));
+  const floorAt = (x, z, y) => inBoat(x, z) ? .26 : Math.max(deep(x) ? -99 : -.3, standH(x, z, y));
   const segT = (p, s, e) => { c3.copy(e).sub(s); return clamp(a.copy(p).sub(s).dot(c3) / (c3.lengthSq() || 1), 0, 1); };
   // which body, and which part of it, is this hand touching?
   function near(p) {
