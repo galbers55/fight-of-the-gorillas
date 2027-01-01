@@ -25,5 +25,5 @@ export function buildRooms() {
   const bx = (x, y, z, sx, sy, sz, t, yaw = 0, m = 'plaster') => I.add(m, new THREE.BoxGeometry(sx, sy, sz), new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z), t);
   const chair = (x, z, w) => { const c = Math.cos(w), s = Math.sin(w), at = (a, b) => [x + a * c + b * s, z - a * s + b * c]; for (const a of [-.19, .19]) for (const b of [-.19, .19]) { const p = at(a, b); bx(p[0], .22, p[1], .04, .44, .04, 0x3a3530, w); } bx(x, .46, z, .46, .05, .46, 0x7a4a2a, w); const p = at(0, .21); bx(p[0], .76, p[1], .44, .42, .04, 0x7a4a2a, w); I.solid(x, .3, z, .22, .3, .22, w); };
   chair(pos(13) + 2.9, pos(5) + 1.2, .6); chair(pos(3) + 2, pos(3) + 2.6, 2.2); chair(pos(6) + 1, pos(12) + 2.4, 4); for (let i = 0; i < 5; i++) chair(pos(15) + .8 + i * .58, pos(9) + 1 + (i % 2) * .1, 3.14 + (r() - .5) * .3);
-  const o = I.done(), fl = [flicker(), flicker()]; return Object.assign(o, { spots, high: HIGH, tick(dt) { I.set(1, fl[0](dt)); I.set(2, fl[1](dt)); } });
+  const o = I.done(), fl = [flicker(), flicker()]; return Object.assign(o, { spots, net: spots.concat(I.nodes), high: HIGH, tick(dt) { I.set(1, fl[0](dt)); I.set(2, fl[1](dt)); } });
 }

@@ -301,6 +301,7 @@ export function makeArmy(scene, T, W, fx, game) {
         if (m.dead || m.ghostly || game.mode === 'tag') tagPos.setXYZ(k, 0, -99, 0); else tagPos.setXYZ(k, m.p.x, m.p.y + m.lift + hop + 1.32 * S * (m.size || 1), m.p.z);
         const by = Math.max(.02, m.p.y + .035); blob.setMatrixAt(k, M.makeScale(m.mg >= 0 || m.p.y < 0 || m.dead || m.ride ? 0 : 1.1 + f, 1, m.mg >= 0 || m.p.y < 0 ? 0 : 1.1 + f).setPosition(m.p.x, by, m.p.z));
       });
+      { const room = game.map === 'lobby'; for (let t = 0; t < 2; t++) { let c = n; if (room) { c = 0; for (const m of teams[t]) if (!m.dead && !m.ghostly && !m.ride) c = Math.max(c, m.i + 1); } for (const k in sets[t]) { const q = sets[t][k]; q.count = k === 'arm' ? c * 2 : c; q.visible = c > 0; } } } // in the lobby: only the apes that stand there
       scuba.end(); covers.instanceMatrix.needsUpdate = true; for (const s of sets) for (const m of Object.values(s)) m.instanceMatrix.needsUpdate = true; blob.instanceMatrix.needsUpdate = true; { const n = men.length, f = game.net?.friendMaker && game.net.man, i = tagPos.mine ? tagPos.dev ? 1 : -1 : f && !f.ride ? f.team * CONFIG.teamSize + f.i : -1, on = i >= 0 && !men[i].dead; tagPos.setXYZ(n, on ? tagPos.getX(i) : 0, on ? tagPos.getY(i) + .15 * (men[i].size || 1) : -99, on ? tagPos.getZ(i) : 0); } tagPos.needsUpdate = true;
     },
     // did a bullet step from a to b hit a soldier of the other team?

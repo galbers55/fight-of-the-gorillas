@@ -5,6 +5,7 @@ import { icyH, icyLand } from './icy.js';
 import { pitH, pitLand, RX, RZ } from './pit.js';
 import { seaH, seaLand, DECK } from './sea.js';
 import { RX0, HALF } from './rooms.js';
+import { MX, MU, MV, mansionH, poolAt } from './mansion.js';
 import { TX, SX, UX, trench, swamp, suburb } from './front.js';
 import { TAGPLACES } from './tagland.js';
 export const PLACES = {
@@ -16,6 +17,7 @@ export const PLACES = {
   trench: { cx: TX, x0: TX - 81, x1: TX + 81, z0: -108, z1: 108, top: 80, h: trench.h, land: trench.land, dig: trench.dig, wet: () => false },
   swamp: { cx: SX, x0: SX - 81, x1: SX + 81, z0: -108, z1: 108, top: 80, h: swamp.h, land: swamp.land, wet: () => true },
   rooms: { cx: RX0, x0: RX0 - HALF, x1: RX0 + HALF, z0: -HALF, z1: HALF, top: 2.7, h: () => 0, wet: () => false, inside: true },
+  mansion: { cx: MX, x0: MX - MU, x1: MX + MU, z0: -MV, z1: MV, top: 7, h: mansionH, wet: poolAt, dive: true, inside: true },
   suburb: { cx: UX, x0: UX - 88, x1: UX + 88, z0: -108, z1: 108, top: 80, h: suburb.h, land: suburb.land, wet: () => false },
   ...TAGPLACES, // the three small maps of Infection Tag
 };
