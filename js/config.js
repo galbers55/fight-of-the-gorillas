@@ -26,7 +26,7 @@ export const CONFIG = {
   levelCurve: .6,
   // --- game modes (the boards on the right wall of the lobby) ---
   modes: {
-    monster: { seconds: 240, apes: 24, size: 1.5, run: 5.3, walk: 1.5, scare: 15, area: 44, start: { beach: [0, -150], arctic: [1300, 74], trench: [2700, 2], swamp: [3192, -4], suburbs: [3700, 12], arena: [760, 8], ocean: [2100, 30] } }, // run = how fast scared apes are, scare = how close you get before they run, area = how far they go
+    monster: { seconds: 240, apes: 24, size: 1.5, run: 5.3, faster: 1.25, walk: 1.5, youChance: .35, headStart: 10, health: 260, stunSeconds: 10, reach: 1.55, scare: 15, area: 44, start: { beach: [0, -150], arctic: [1300, 74], trench: [2700, 2], swamp: [3192, -4], suburbs: [3700, 12], arena: [760, 8], ocean: [2100, 30] } }, // Monster Mode: one random player is the robot rat. faster = how much faster the rat is, youChance = how often it is you when you play alone, headStart = seconds before it wakes up, health = how much it takes before it breaks down for stunSeconds. run = how fast scared apes are, scare = how close you get before they run, area = how far they go
     ladder: ['tommy', 'mp40', 'ak47', 'trench', 'garand', 'mg42', 'sniper', 'luger', 'rocket', 'colt', 'knife'], perGun: 2, // Gun Game: the weapons in order, and how many knockouts you need with each
     shotHurt: 3,          // One Shot: hits on you are this many times stronger
   },
