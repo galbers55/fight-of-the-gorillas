@@ -13,6 +13,7 @@ export const CONFIG = {
   healAfterSeconds: 7,    // stay safe this long and your health slowly comes back
   respawnSeconds: 3,      // respawns are unlimited
   spotSeconds: 16,        // splashes of blood on the ground dry and fade away in this time (Settings > Blood turns blood off)
+  punch: { damage: 15, rate: 3, speed: 2.2, reach: 1.5, bleedAfter: 4 }, // fists: damage, punches a second, how fast your hand must move (m/s), reach on the computer, and after how many hits it bleeds
   bodySeconds: 90, // how long knocked-out apes stay on the ground
   // --- Monk Money (earned by playing, never bought) ---
   money: {
