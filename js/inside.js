@@ -2,7 +2,7 @@
 // and kept in the corners of the walls, so a headset can draw it very quickly. Lamps can flicker in groups, and torches (flashlights) really shine.
 // Use: const I = makeInside(cx); I.block(...), I.wall(...), I.lamp(...), I.add(...), then const o = I.done() -> { G, scan, tick(dt) }.
 import * as THREE from 'three';
-import { addSolid, prep } from './world.js';
+import { addSolid, prep, pushOut, floorH } from './world.js';
 import { clamp, pixels, toTex, noise, fbm, smooth } from './util.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // two flashlights: mine and my friend's. on = brightness
@@ -33,7 +33,7 @@ function surface(map, groups, amb, o = {}) {
 
 // colors: up to 4 lamp groups. ambient: the light that is everywhere. far: lamps reach this many metres at most
 export function makeInside(cx, { colors = [0xfff0c8], ambient = 0x0c0a06, chunk = 20, step = 1.1, soft = .16 } = {}) {
-  const G = new THREE.Group(), faces = [], occ = [], grid = new Map(), lamps = [], lampGrid = new Map(), extra = [], CS = 4, groups = { value: [0, 1, 2, 3].map(i => new THREE.Color(colors[i] ?? 0)) }, base = groups.value.map(c => c.clone()), amb = { value: new THREE.Color(ambient) }, mats = {}, look = {};
+  const G = new THREE.Group(), skies = [], faces = [], occ = [], grid = new Map(), lamps = [], lampGrid = new Map(), extra = [], CS = 4, groups = { value: [0, 1, 2, 3].map(i => new THREE.Color(colors[i] ?? 0)) }, base = groups.value.map(c => c.clone()), amb = { value: new THREE.Color(ambient) }, mats = {}, look = {};
   const cells = (x0, x1, z0, z1, f) => { for (let i = Math.floor(x0 / CS); i <= Math.floor(x1 / CS); i++) for (let k = Math.floor(z0 / CS); k <= Math.floor(z1 / CS); k++) f(i * 4096 + k); };
   const shade = b => { const o = [Math.min(b[0], b[3]), Math.min(b[1], b[4]), Math.min(b[2], b[5]), Math.max(b[0], b[3]), Math.max(b[1], b[4]), Math.max(b[2], b[5]), 0]; occ.push(o); cells(o[0], o[3], o[2], o[5], k => { let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(o); }); };
   let stamp = 0; // is something between these two points?
@@ -41,11 +41,17 @@ export function makeInside(cx, { colors = [0xfff0c8], ambient = 0x0c0a06, chunk 
   const RAYS = [[.8, .6], [-.8, .6], [0, .6], [0, .6]], out = [0, 0, 0, 0];
   // how much light lands on this spot (x is measured from the middle of the place)
   const lightAt = (x, y, z, nx, ny, nz) => { x += nx * .04; y += ny * .04; z += nz * .04; out[0] = out[1] = out[2] = out[3] = 0; const l = lampGrid.get(Math.floor(x / CS) * 4096 + Math.floor(z / CS)); let ao = 1; { const ax = Math.abs(ny) > .5 ? 1 : 0, sx = ax ? 1 : nz, sz = ax ? 0 : -nx, R = .7; for (let i = 0; i < 4; i++) { const s = i & 1 ? -1 : 1; let ux, uy, uz; if (i < 2) { ux = sx * s; uy = 0; uz = sz * s; } else if (ax) { ux = 0; uy = 0; uz = s; } else { ux = 0; uy = s; uz = 0; } if (blocked(x, y, z, x + (ux * .8 + nx * .6) * R, y + (uy * .8 + ny * .6) * R, z + (uz * .8 + nz * .6) * R)) ao -= .17; } }
-    if (l) for (const q of l) { const dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > q.r * q.r) continue; const d = Math.sqrt(d2) || .01, c = (dx * nx + dy * ny + dz * nz) / d, f = (1 - d2 / (q.r * q.r)) ** 2 * q.k / (1 + .22 * d2); let a = f * soft; if (c > -.12 && !blocked(x, y, z, x + dx * .97, y + dy * .97, z + dz * .97)) a += f * (.18 + .82 * Math.max(0, c)); out[q.g] += a; } for (let i = 0; i < 4; i++) out[i] = Math.sqrt(out[i] * ao); return ao; };
-  const I = { cx, G, groups, base, amb, lamps, lightAt, blocked, shade,
+    if (l) for (const q of l) { const dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > q.r * q.r) continue; const d = Math.sqrt(d2) || .01, c = (dx * nx + dy * ny + dz * nz) / d, f = (1 - d2 / (q.r * q.r)) ** 2 * q.k / (1 + .22 * d2); let a = f * soft; if (c > -.12 && !blocked(x, y, z, x + dx * .97, y + dy * .97, z + dz * .97)) a += f * (.18 + .82 * Math.max(0, c)); out[q.g] += a; }
+    for (const s of skies) { const c = nx * s.d[0] + ny * s.d[1] + nz * s.d[2], up = Math.max(0, .5 + .5 * ny) * s.all; let k = 0; if (c > -.1 && !blocked(x, y, z, x + s.d[0] * 16, y + s.d[1] * 16, z + s.d[2] * 16)) k = s.k * (.1 + .9 * Math.max(0, c)); if (up && !blocked(x, y, z, x + nx * .3, y + 14, z + nz * .3)) k += up; out[s.g] += k; }
+    for (let i = 0; i < 4; i++) out[i] = Math.sqrt(out[i] * ao); return ao; };
+  const I = { cx, G, mats, groups, base, amb, lamps, lightAt, blocked, shade,
     mat(k, tex, o = {}) { mats[k] = surface(typeof tex === 'string' ? insideTex(tex) : tex, groups, amb, o); look[k] = { s: o.size || [1, 1], ...o }; mats[k].name = k; return I; },
     // a lamp that only gives light: k = how bright, r = how far, g = its group (0 to 3)
     lamp(x, y, z, k = 1, r = 8, g = 0) { const q = { x, y, z, k, r, g }; lamps.push(q); cells(x - r, x + r, z - r, z + r, i => { let l = lampGrid.get(i); if (!l) lampGrid.set(i, l = []); l.push(q); }); return I; },
+    // light from outside (moon, lightning): d = where it comes from, k = how bright, all = light from the whole sky
+    sky(d, k, g, all = 0) { const L = Math.hypot(...d); skies.push({ d: d.map(q => q / L), k, g, all }); return I; },
+    // places where somebody can stand. areas: [x0, x1, z0, z1, height of the floor]. Call it after everything is solid
+    spots(areas, gap = 2, rad = .5) { const l = []; for (const [x0, x1, z0, z1, y] of areas) for (let x = x0 + gap / 2; x < x1; x += gap) for (let z = z0 + gap / 2; z < z1; z += gap) { const q = { x: cx + x, z }; pushOut(q, y, rad, 1.3, true); if (Math.hypot(q.x - cx - x, q.z - z) < .02 && Math.abs(floorH(cx + x, z, y + .3) - y) < .1) l.push([x, y, z]); } return l; },
     // one flat piece: corner p, two directions with their lengths. uv: bottom = where the picture starts
     face(mat, p, u, v, w, h, n, o = {}) { faces.push({ mat, p, u, v, w, h, n, tint: o.tint ?? 0xffffff, lit: o.lit, step: o.step || step, base: o.base ?? 0 }); return I; },
     // a box from one corner to the other. m: one surface, or { side, top, bottom, px, nx, pz, nz }; null = not drawn. solid: 'concrete', 'wood'... or false

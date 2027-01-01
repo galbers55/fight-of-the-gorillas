@@ -70,7 +70,7 @@ export function makeCosmetics(GM, env, SKIN) {
     // your friend's gun: a copy of ours in its own paint, wearing their wrap. And their skin.
     copy(g) { const u = g.userData; g.userData = {}; const c = g.clone(); g.userData = u; const a = [], b = []; g.traverse(m => a.push(m)); c.traverse(m => b.push(m)); b.forEach((m, i) => { if (a[i] === u.mag) m.visible = true; if (m.isMesh) m.userData.plain = home.get(a[i]) || a[i].material; }); c.matrixAutoUpdate = false; return c; },
     pal(skin, wrap, g) { if (skin) { SKIN.pT2.value = pat(skin); SKIN.pG2.value = GLOW[skin] || 0; } WU2.pA.value = wrap === 'storm' ? 1 : 0; if (wrap) { WU2.pT.value = pat(wrap); WU2.pG.value = GLOW[wrap] || 0; wm2.metalness = wrap === 'gold' ? 1 : .1; wm2.roughness = wrap === 'gold' ? .28 : .5; } g.traverse(m => { if (m.isMesh) m.material = wrap && (m.name === 'steel' || m.name === 'wood') ? wm2 : m.userData.plain; }); },
-    skin(k) { FU.pOn.value = k ? 1 : 0; if (k) { FU.pT.value = SKIN.pT.value = pat(k); FU.pG.value = SKIN.pG.value = GLOW[k] || 0; } },
+    skin(k) { FU.pOn.value = k ? 1 : 0; if (k === 'crust') { FU.pT.value = SKIN.pT3.value; FU.pG.value = 1; return; } if (k) { FU.pT.value = SKIN.pT.value = pat(k); FU.pG.value = SKIN.pG.value = GLOW[k] || 0; } },
   };
 }
 

@@ -18,6 +18,9 @@ export const MAPS = {
   suburbs: { name: 'The Suburbs', x: 3700, z: 98, yaw: 0, duel: 'suburbs2' }, // streets, houses and gardens
   suburbs2: { name: 'The Suburbs, other side', x: 3700, z: -98, yaw: Math.PI, hidden: true },
   rooms: { name: 'The Empty Rooms', x: 5200, z: 28, yaw: 0, only: 'monster' }, // only for Monster Mode
+  tagwoods: { name: 'The Old Camp', x: 4200, z: 10, yaw: 0, hidden: true, only: 'tag' }, // Infection Tag picks one of these three
+  tagmetro: { name: 'Banana Street Station', x: 4500, z: 0, yaw: 0, hidden: true, only: 'tag' },
+  tagrooms: { name: 'The Tiny Empty Rooms', x: 4800, z: 0, yaw: 0, hidden: true, only: 'tag' },
   hill: { name: 'The hill', x: 13.5, z: -97, yaw: Math.PI, hidden: true }, // where the Capuchin player starts when two friends fight each other
   lobby: { name: 'Lobby', x: SPOT.camp[0], z: SPOT.camp[1], sx: SPOT.spawn[0], sz: SPOT.spawn[1], yaw: 0, hidden: true }, // where you start and pick a map
 }; // to add a map: a name, a start place (x, z), which way you face, a picture tex/map_<key>.jpg and its fairness in townAim (config.js)
