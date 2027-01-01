@@ -8,6 +8,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // two flashlights: mine and my friend's. on = brightness
 export const TORCH = { p: { value: [V(0, -99), V(0, -99)] }, d: { value: [V(0, 0, -1), V(0, 0, -1)] }, on: { value: new THREE.Vector2(0, 0) } };
 
+export const LIGHT = { value: 1 }; // all lamps of all places inside: 1 = on, 0 = off (Lights Out)
+
 // ---------- surfaces (all drawn by code) ----------
 const px = (o, r, g, b) => { o[0] = r; o[1] = g; o[2] = b; }, grain = (u, v, n, k) => (noise(u * n, v * n, n) - .5) * k;
 const TEX = {
@@ -24,10 +26,10 @@ const made = {}; export const insideTex = k => made[k] ||= toTex(pixels(TEX[k][0
 // one material per surface and place. groups: the color of each of the 4 lamp groups right now
 function surface(map, groups, amb, o = {}) {
   const m = new THREE.MeshBasicMaterial({ map, side: o.two ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.glass, opacity: o.glass || 1, depthWrite: !o.glass });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { gC: groups, gA: amb, tP: TORCH.p, tD: TORCH.d, tOn: TORCH.on });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { gL: LIGHT, gC: groups, gA: amb, tP: TORCH.p, tD: TORCH.d, tOn: TORCH.on });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 lit;attribute vec3 tone;varying vec4 vLit;varying vec3 vTone,vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit=lit;vTone=tone;vWp=(modelMatrix*vec4(position,1.)).xyz;vWn=normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 gC[4];uniform vec3 gA;uniform vec3 tP[2];uniform vec3 tD[2];uniform vec2 tOn;varying vec4 vLit;varying vec3 vTone,vWp,vWn;\nvec3 torch(vec3 p,vec3 d,float on){if(on<=0.)return vec3(0.);vec3 q=vWp-p;float L=length(q);q/=L;float c=dot(q,d),hot=smoothstep(.955,.995,c)+.55*smoothstep(.84,.95,c)+.06*smoothstep(.3,.84,c);return vec3(1.,.95,.84)*on*hot*(.25+.75*abs(dot(q,vWn)))*9./(1.+.16*L*L);}')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nvec4 K=vLit*vLit;diffuseColor.rgb*=vTone*(gA*vTone.r/max(vTone.r,.001)+gC[0]*K.x+gC[1]*K.y+gC[2]*K.z+gC[3]*K.w+torch(tP[0],tD[0],tOn.x)+torch(tP[1],tD[1],tOn.y));'); };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gL;uniform vec3 gC[4];uniform vec3 gA;uniform vec3 tP[2];uniform vec3 tD[2];uniform vec2 tOn;varying vec4 vLit;varying vec3 vTone,vWp,vWn;\nvec3 torch(vec3 p,vec3 d,float on){if(on<=0.)return vec3(0.);vec3 q=vWp-p;float L=length(q);q/=L;float c=dot(q,d),hot=smoothstep(.955,.995,c)+.55*smoothstep(.84,.95,c)+.06*smoothstep(.3,.84,c);return vec3(1.,.95,.84)*on*hot*(.25+.75*abs(dot(q,vWn)))*9./(1.+.16*L*L);}')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nvec4 K=vLit*vLit;diffuseColor.rgb*=vTone*(gL*(gA*vTone.r/max(vTone.r,.001)+gC[0]*K.x+gC[1]*K.y+gC[2]*K.z+gC[3]*K.w)+torch(tP[0],tD[0],tOn.x)+torch(tP[1],tD[1],tOn.y));'); };
   m.customProgramCacheKey = () => 'inside'; return m;
 }
 

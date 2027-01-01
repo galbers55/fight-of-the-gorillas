@@ -36,7 +36,8 @@ export const CONFIG = {
     // the tablet in the dark vents: look = seconds you can look at it, recharge = seconds until an empty one is full again
     // the office vents: inside = seconds until the hot steam comes, wait = seconds until you can go in again, burn = health a second that the steam takes
     // (Infection Tag has its own numbers, under `tag` below)
-    monster: { kinds: { // the monsters, best first. price = XP you need and coins it costs, speed and health = times the robot rat's, again = seconds between two uses of its item
+    monster: { hit: { speed: 1.8, chance: .5, rest: 1.9 }, // one hit with the monster's right hand catches somebody: how fast the hand must move (metres per second), how often the computer's robot rat does that and not a finisher, and how long it stands still afterwards (its hit is two seconds shorter, so rounds stay fair)
+      kinds: { // the monsters, best first. price = XP you need and coins it costs, speed and health = times the robot rat's, again = seconds between two uses of its item
       diver: { price: [5000, 10000], speed: 1.22, health: 1.85, again: 8 }, arcade: { price: [4000, 8000], speed: 1.18, health: 1.65, again: 8 }, scare: { price: [3000, 6000], speed: 1.15, health: 1.5, again: 18 }, yeti: { price: [2000, 4000], speed: 1.12, health: 1.45, again: 9 },
       spider: { price: [1500, 3000], speed: 1.1, health: 1.25, again: 9 }, mage: { price: [1000, 2000], speed: 1.07, health: 1.2, again: 9 }, jack: { price: [750, 1500], speed: 1.05, health: 1.1, again: 7 }, crow: { price: [250, 500], speed: 1.02, health: 1.05, again: 9 },
       rat: { speed: 1, health: 1 }, banana: { speed: 1, health: 1 }, duck: { speed: 1, health: 1 } }, ratChance: .3, // ratChance = how often a computer monster is the plain robot rat
@@ -44,6 +45,13 @@ export const CONFIG = {
     ladder: ['tommy', 'mp40', 'ak47', 'trench', 'garand', 'mg42', 'sniper', 'luger', 'rocket', 'colt', 'knife'], perGun: 2, // Gun Game: the weapons in order, and how many knockouts you need with each
     shotHurt: 3,          // One Shot: hits on you are this many times stronger
   },
+  // --- the monster room: Watch the Monster, Infection, Lights Out, Shapeshifter ---
+  den: { door: [9.9, 6.3, 3.6], // where you stand in the main lobby when you come out (x and z from its middle, and where you look)
+    fps: 14, fpsVR: 9,     // how many pictures a second the big screen gets on a computer and in the headset
+    apes: 13, pack: 6, slower: .88, // Infection: how many computer apes play, how many of them can turn into monsters at the same time, how fast those are next to the first monster
+    ghosts: true,          // true: a caught player walks on as a ghost and may choose to watch. false: caught players go straight to the big screen
+    glow: .035, sniff: 7,  // Lights Out: how much light is left, and from how close the monster finds you when your flashlight is off
+    pounce: 4.5, show: 9 }, // Shapeshifter: how close it comes before it changes, and how many seconds it stays a monster
   // --- the trading post and your storage in the lobby ---
   trade: {
     bag: 10, bigBag: 25, bagPrice: 800, box: 100, // how many things fit in your backpack, the big one, and your storage

@@ -12,7 +12,7 @@ import { TX, SX, UX, trench, swamp, suburb } from './front.js';
 import { TAGPLACES } from './tagland.js';
 export const PLACES = {
   dday: { x0: -208, x1: 208, z0: -306, z1: 112, top: 90, wet: (x, z) => z > 58 },
-  lobby: { cx: 600, cz: 0, x0: 534, x1: 628, z0: -14, z1: 70, top: 12, h: lobbyH, wet: () => false },
+  lobby: { cx: 600, cz: 0, x0: 534, x1: 628, z0: -52, z1: 70, top: 12, h: lobbyH, wet: () => false },
   arena: { cx: 760, x0: 760 - RX * 1.53, x1: 760 + RX * 1.53, z0: -RZ * 1.53, z1: RZ * 1.53, top: 60, h: pitH, land: pitLand, wet: () => false },
   arctic: { cx: 1300, x0: 942, x1: 1658, z0: -358, z1: 358, top: 190, h: icyH, land: icyLand, wet: () => false },
   ocean: { cx: 2100, x0: 1862, x1: 2338, z0: -238, z1: 238, top: 90, h: seaH, land: seaLand, wet: () => true, dive: true }, // dive: you can swim and shoot under water
