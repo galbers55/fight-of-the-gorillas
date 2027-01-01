@@ -88,25 +88,26 @@ function plainPic(t, gun) { if (t === 'wrap') return gun; if (t === 'trail') ret
 // ---------- the bank ----------
 export function makeShop({ store, say, audio, onChange }) {
   let S = null;
-  const bank = { money: M.gift, kills: 0, own: [], outfit: null, wrap: null, skin: null, trail: null, ...store.get('bank', {}) }, keep = () => store.set('bank', bank), owns = (t, k) => S?.dev || (bank.own.includes(t + ':' + k) && !item(t, k)?.[4]); if (!(bank.money >= 0)) bank.money = 0; for (const t in ITEMS) if (bank[t] && !(owns(t, bank[t]) && item(t, bank[t]))) bank[t] = null;
-  S = { bank, keep, dev: false,
+  const bank = { money: M.gift, kills: 0, own: [], outfit: null, wrap: null, skin: null, trail: null, ...store.get('bank', {}) }, keep = () => store.set('bank', bank), owns = (t, k) => S?.dev || S?.pal && !!item(t, k) && !item(t, k)[4] || (bank.own.includes(t + ':' + k) && !item(t, k)?.[4]); if (!(bank.money >= 0)) bank.money = 0; for (const t in ITEMS) if (bank[t] && !(owns(t, bank[t]) && item(t, bank[t]))) bank[t] = null;
+  S = { bank, keep, dev: false, pal: false, get all() { return S.dev || S.pal; },
+    setPal() { if (S.dev) return; S.pal = S.laser = S.allMonsters = true; const w = store.get('devwear', {}); for (const t in ITEMS) if (w[t] && owns(t, w[t])) bank[t] = w[t]; onChange(); }, // the makers' friend, see maker.js
     setDev() { S.dev = true; const w = store.get('devwear', {}); for (const t in ITEMS) if (w[t] && item(t, w[t])) bank[t] = w[t]; onChange(); }, // the makers of the game own everything; see whoPlays in main.js
     tab: 'outfit', sel: null, streak: 0, cheers: [], gun: null, stand: false,
     earn(n, why) { bank.money += n; keep(); if (why) S.cheers.push(`${why} +${num(n)} Monk Money`); },
     // your level comes from all the knockouts you ever made
-    get level() { return 1 + Math.floor(Math.sqrt(bank.kills / C.levelCurve) + 1e-9); }, need: l => Math.ceil(C.levelCurve * (l - 1) ** 2 - 1e-9), laser: false, locked: g => !S.dev && (S.level < (C.guns[g].level || 1) || (!!C.guns[g].only && !S.laser) || !!C.guns[g].dev),
+    get level() { return 1 + Math.floor(Math.sqrt(bank.kills / C.levelCurve) + 1e-9); }, need: l => Math.ceil(C.levelCurve * (l - 1) ** 2 - 1e-9), laser: false, locked: g => !S.dev && !(S.pal && (!C.guns[g].dev || g === 'chicken')) && (S.level < (C.guns[g].level || 1) || (!!C.guns[g].only && !S.laser) || !!C.guns[g].dev),
     get levelText() { const l = S.level, n = S.need(l + 1) - bank.kills; return `You are level ${l}. ${n} more knockout${n === 1 ? '' : 's'} to level ${l + 1}.`; },
     kill() { const was = S.level; S.streak++; bank.kills++; if (S.level > was) { const g = Object.values(C.guns).find(q => q.level > was && q.level <= S.level); S.cheers.push(`Level ${S.level}!` + (g ? ` You unlocked the ${g.name}!` : '')); audio.levelUp(!!g); } bank.money += M.perKill; if (S.streak % M.streak === 0) S.earn(M.streakBonus, `${S.streak} in a row!`); if (bank.kills % M.milestone === 0) S.earn(M.milestoneBonus, `${num(bank.kills)} knockouts!`); keep(); },
     trying(t) { return S.page === 'shop' && S.tab === t && S.sel ? S.sel : bank[t]; },
     buy(t, k) { const it = item(t, k); if (!it || owns(t, k) || bank.money < it[2]) return false; bank.money -= it[2]; bank.own.push(t + ':' + k); bank[t] = k; keep(); audio.coin(3); onChange(); return true; },
-    wear(t, k) { if (k && !owns(t, k)) return; bank[t] = k; keep(); if (S.dev) store.set('devwear', { outfit: bank.outfit, wrap: bank.wrap, skin: bank.skin, trail: bank.trail }); onChange(); },
+    wear(t, k) { if (k && !owns(t, k)) return; bank[t] = k; keep(); if (S.all) store.set('devwear', { outfit: bank.outfit, wrap: bank.wrap, skin: bank.skin, trail: bank.trail }); onChange(); },
     pic(t, k) { return S.pics[t + k] ||= k === null ? plainPic(t, S.gun) : t === 'skin' ? apePic(k) : t === 'outfit' ? (c => { outfitPic(c.getContext('2d'), k); return c; })(apePic(furOf(k))) : t === 'trail' ? trailPic(item(t, k)[3]) : patCanvas(k); }, pics: {},
     // the two menu pages, as a list of buttons
     menu(page, go, extra) {
-      S.page = page; const t = S.tab, tabs = { tabs: TABS.map(([k, n]) => ({ t: n, on: k === t, f: () => { S.tab = k; S.sel = null; onChange(); } })) }, back = { t: S.stand ? 'Back to the battle' : 'Back', f: () => go('') }, have = S.dev ? 'You made this game, so you own everything!' : `You have ${num(bank.money)} Monk Money.`;
+      S.page = page; const t = S.tab, tabs = { tabs: TABS.map(([k, n]) => ({ t: n, on: k === t, f: () => { S.tab = k; S.sel = null; onChange(); } })) }, back = { t: S.stand ? 'Back to the battle' : 'Back', f: () => go('') }, have = S.dev ? 'You made this game, so you own everything!' : S.pal ? 'The makers of this game gave you everything here!' : `You have ${num(bank.money)} Monk Money.`;
       if (page === 'locker') { const L = [[null, 'Plain'], ...ITEMS[t].filter(i => owns(t, i[0]))]; return { title: 'Locker', sub: L.length > 1 ? 'Pick what you want to wear.' : 'Nothing here yet. Buy something in the shop!', rows: [tabs, { tiles: L.map(([k, n]) => ({ t: n, pic: S.pic(t, k), note: bank[t] === k ? 'Wearing it' : 'Owned', on: bank[t] === k, f: () => S.wear(t, k) })) }, { t: 'Go to the shop', f: () => go('shop') }, ...extra, back] }; }
       const s = S.sel && item(t, S.sel), got = s && owns(t, s[0]), short = s ? s[2] - bank.money : 0;
-      return { title: 'Monk Money shop', sub: S.dev ? have : have + ' ' + (S.hint || ''), rows: [tabs, { tiles: ITEMS[t].filter(i => !i[4] || S.dev).map(([k, n, p]) => ({ t: n, pic: S.pic(t, k), note: owns(t, k) ? 'Owned' : num(p), coin: !owns(t, k), on: S.sel === k, f: () => { S.sel = S.sel === k ? null : k; onChange(); } })) },
+      return { title: 'Monk Money shop', sub: S.all ? have : have + ' ' + (S.hint || ''), rows: [tabs, { tiles: ITEMS[t].filter(i => !i[4] || S.dev).map(([k, n, p]) => ({ t: n, pic: S.pic(t, k), note: owns(t, k) ? 'Owned' : num(p), coin: !owns(t, k), on: S.sel === k, f: () => { S.sel = S.sel === k ? null : k; onChange(); } })) },
         !s ? { t: 'Pick something to look at', big: true, dim: true, f() {} } : got ? { t: bank[t] === s[0] ? `You are wearing ${s[1]}` : `Put on ${s[1]}`, big: true, dim: bank[t] === s[0], f: () => S.wear(t, s[0]) } : short > 0 ? { t: `You need ${num(short)} more Monk Money`, big: true, dim: true, f: () => audio.click(400) } : { t: `Buy ${s[1]} for ${num(s[2])}`, big: true, f: () => S.buy(t, s[0]) },
         { t: 'Go to your locker', f: () => go('locker') }, back] };
     } };

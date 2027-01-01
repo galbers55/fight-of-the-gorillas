@@ -19,7 +19,7 @@ const clawG = new THREE.ConeGeometry(.0135, .1, 8), clawM = new THREE.MeshStanda
 const made = {}, set = (s, mats) => made[s] ||= [[TOP, -1], [TOP, 1], [THUMB, 1], [PALM, 1]].map(([F, up]) => Array.from({ length: STEPS + 1 }, (_, i) => shape(F, i / STEPS, s, up, mats)));
 export function makeHand(mats, left) {
   const g = new THREE.Group(), S = set(left ? 1 : -1, mats), now = [1, 1, 1], b = new Batch(1);
-  b.add('fur', loft([ring(.022, .034, .04, 0, 16), ring(.06, .044, .05, 0, 16), ring(.11, .052, .056, 0, 16), ring(.17, .057, .06, 0, 16)]), null, 5, 0xffffff); b.build(g, mats);
+  b.add('fur', loft([ring(.022, .034, .04, 0, 16), ring(.06, .044, .05, 0, 16), ring(.095, .047, .051, 0, 16), ring(.12, .036, .04, 0, 16), ring(.13, .012, .014, 0, 16)]), null, 5, 0xffffff); b.build(g, mats);
   const parts = S.map(l => { const m = new THREE.Mesh(l[STEPS], mats.fur); g.add(m); return m; }); g.traverse(m => { m.frustumCulled = false; m.castShadow = false; });
   const claws = [0, 1, 2].map(() => { const m = new THREE.Mesh(clawG, clawM); m.visible = false; m.frustumCulled = false; g.add(m); return m; }), Fs = [[TOP, -1], [TOP, 1], [THUMB, 1]], sd = left ? 1 : -1, d = V(0, 0, 0), up = V(0, 1, 0);
   const point = i => { const [F, u] = Fs[i], P = (F === TOP ? bones : straight)(F, Math.round(now[i] * STEPS) / STEPS).map(p => V(p[0] * sd * SIZE, p[1] * u * SIZE, p[2] * SIZE)), e = P[P.length - 1]; d.subVectors(e, P[P.length - 2]).normalize(); claws[i].position.copy(e).addScaledVector(d, .03); claws[i].quaternion.setFromUnitVectors(up, d); };
